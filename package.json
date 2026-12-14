@@ -1,0 +1,19 @@
+{
+  "name": "handsight",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:net": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview",
+    "pwa": "npm run build && npm run preview"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^3.7.2"
+  }
+}
