@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.vite/
+*.local
+*.log
+
+# Os pesos do SegNeXt não entram no repositório: descarregue-os do release
+# models-v1 e coloque-os em public/models/<backbone>-ade20k/onnx/.
+public/models/**/onnx/model.onnx
+
+# Chave local de desenvolvimento (nunca commitar): usada só pelo servidor de dev.
+public/local-key.js

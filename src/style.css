@@ -1,0 +1,6145 @@
+.welcome .sheet{
+    position: absolute;
+
+}
+:root{
+
+    /* Dark — default theme */
+
+    /* A pagina e os paineis partilham a mesma cor: o fundo entre os cartoes,
+       o menu e a barra deixa de se destacar e o conjunto le como uma app so. */
+    --paper: #1b1a18;
+
+    --paper-deep: #1b1a18;
+
+    --surface: #1b1a18;
+
+    --surface-sunken: #141311;
+
+    --line: #302d28;
+
+    --line-strong: #46413a;
+
+    --hatch: rgba(255,255,255,0.045);
+
+
+
+    --ink: #f3efe7;
+
+    --ink-2: #b3aca1;
+
+    --ink-3: #918a80;
+
+
+
+    --accent: #e2704f;
+
+    --accent-strong: #ec8869;
+
+    --accent-soft: #2b1c17;
+
+
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+
+    --shadow-md: 0 22px 44px -26px rgba(0,0,0,0.8), 0 1px 2px rgba(0,0,0,0.4);
+
+
+
+    /* Tokens */
+
+    --radius-lg: 15px;
+
+    --radius-md: 10px;
+
+    --radius-sm: 7px;
+
+    --sans: "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --pad-y: clamp(12px, 2vh, 28px);
+
+    --pad-x: clamp(14px, 2.2vw, 32px);
+
+    --gap-y: clamp(12px, 2vh, 20px);
+
+    --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+
+    color-scheme: dark;
+
+}
+
+
+
+html[data-theme="light"]{
+
+    --paper: #ffffff;
+
+    --paper-deep: #ffffff;
+
+    --surface: #ffffff;
+
+    --surface-sunken: #faf9f6;
+
+    --line: #e2ddd3;
+
+    --line-strong: #c9c2b4;
+
+    --hatch: rgba(21,20,18,0.055);
+
+
+
+    --ink: #151412;
+
+    --ink-2: #57534c;
+
+    --ink-3: #6f6a61;
+
+
+
+    --accent: #b8452c;
+
+    --accent-strong: #9c3823;
+
+    --accent-soft: #f6e7e1;
+
+
+
+    --shadow-sm: 0 1px 2px rgba(21,20,18,0.05);
+
+    --shadow-md: 0 22px 44px -26px rgba(21,20,18,0.35), 0 1px 2px rgba(21,20,18,0.05);
+
+    color-scheme: light;
+
+}
+
+
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+
+
+html { -webkit-font-smoothing: antialiased; text-size-adjust: 100%; }
+
+
+
+body {
+
+    font-family: var(--sans);
+
+    font-size: 14px;
+
+    line-height: 1.5;
+
+    background: var(--paper);
+
+    color: var(--ink);
+
+    min-height: 100vh;
+
+    transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+
+}
+
+
+
+::selection { background: var(--accent); color: #fff; }
+
+
+
+:focus-visible {
+
+    outline: 2px solid var(--accent);
+
+    outline-offset: 2px;
+
+    border-radius: 4px;
+
+}
+
+
+
+/* Visually hidden, still read by screen readers */
+
+.sr-only {
+
+    position: absolute;
+
+    width: 1px;
+
+    height: 1px;
+
+    margin: -1px;
+
+    padding: 0;
+
+    overflow: hidden;
+
+    white-space: nowrap;
+
+    clip-path: inset(50%);
+
+    border: 0;
+
+}
+
+
+
+/* ============ Shell ============ */
+
+/* A casca dona da janela inteira: sem padding, sem margem, sem rolagem. */
+
+#frame {
+
+    width: 100%;
+
+    max-width: none;
+
+    height: 100%;
+
+    min-height: 0;
+
+}
+
+
+
+/* ============ Masthead ============ */
+
+
+
+h1 {
+
+    display: flex;
+
+    align-items: baseline;
+
+    flex-wrap: wrap;
+
+    gap: 3px 10px;
+
+    font-size: clamp(19px, 2.1vw, 26px);
+
+    font-weight: 600;
+
+    letter-spacing: -0.025em;
+
+    line-height: 1.1;
+
+    color: var(--ink);
+
+}
+
+
+
+.wordmark { position: relative; font-style: italic; letter-spacing: -0.035em; }
+
+.wm-accent { color: var(--accent); font-style: italic; }
+
+.masthead-tools {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    flex-wrap: wrap;
+
+}
+
+
+
+/* Theme switch */
+
+.theme-toggle {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 34px;
+
+    height: 34px;
+
+    padding: 0;
+
+    color: var(--ink-2);
+
+    background: var(--surface);
+
+    border: 1px solid var(--line);
+
+    border-radius: var(--radius-md);
+
+    cursor: pointer;
+
+    transition: color 0.18s var(--ease), border-color 0.18s var(--ease), background 0.18s var(--ease);
+
+}
+
+
+
+.theme-toggle:hover {
+
+    color: var(--accent);
+
+    border-color: var(--accent);
+
+}
+
+
+
+.theme-toggle svg {
+
+    width: 15px;
+
+    height: 15px;
+
+    display: block;
+
+}
+
+
+
+/* Icon shows the theme you'd switch to */
+
+.theme-toggle .icon-sun { display: block; }
+
+.theme-toggle .icon-moon { display: none; }
+
+html[data-theme="light"] .theme-toggle .icon-sun { display: none; }
+
+html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
+
+
+
+/* ============ Layout ============ */
+
+
+
+/* ============ Section headers (signature ruler) ============ */
+
+
+
+/* ============ Controls ============ */
+
+
+
+
+
+/* Dropzone */
+
+#dropzone {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 1px;
+
+    width: 100%;
+
+    min-height: 74px;
+
+    padding: 10px;
+
+    border: 1px dashed var(--line-strong);
+
+    border-radius: var(--radius-md);
+
+    background: var(--surface-sunken);
+
+    color: var(--ink-2);
+
+    text-align: center;
+
+    cursor: pointer;
+
+    transition: background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
+
+}
+
+
+
+#dropzone:hover {
+
+    border-color: var(--accent);
+
+    background: var(--accent-soft);
+
+    color: var(--ink);
+
+}
+
+
+
+#dropzone.dragover {
+
+    border-color: var(--accent);
+
+    border-style: solid;
+
+    background: var(--accent-soft);
+
+    color: var(--ink);
+
+    box-shadow: inset 0 0 0 1px var(--accent);
+
+}
+
+
+
+.dz-icon {
+
+    width: 18px;
+
+    height: 18px;
+
+    margin-bottom: 4px;
+
+    color: var(--ink-3);
+
+    transition: color 0.2s var(--ease), transform 0.2s var(--ease);
+
+}
+
+
+
+#dropzone:hover .dz-icon,
+
+#dropzone.dragover .dz-icon {
+
+    color: var(--accent);
+
+    transform: translateY(-1px);
+
+}
+
+
+
+.dz-main {
+
+    font-size: 12px;
+
+    font-weight: 500;
+
+    letter-spacing: -0.01em;
+
+}
+
+
+
+.dz-sub {
+
+    font-family: var(--mono);
+
+    font-size: 9.5px;
+
+    letter-spacing: 0.06em;
+
+    text-transform: uppercase;
+
+    color: var(--ink-3);
+
+}
+
+
+
+/* URL field */
+
+#urlContainer {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 6px;
+
+    width: 100%;
+
+    margin-top: 8px;
+
+}
+
+
+
+.field-label {
+
+    font-family: var(--mono);
+
+    font-size: 9.5px;
+
+    letter-spacing: 0.1em;
+
+    text-transform: uppercase;
+
+    color: var(--ink-3);
+
+}
+
+
+
+#urlContainer input {
+
+    width: 100%;
+
+    height: 32px;
+
+    padding: 0 10px;
+
+    font-family: var(--sans);
+
+    font-size: 12px;
+
+    color: var(--ink);
+
+    background: var(--surface);
+
+    border: 1px solid var(--line-strong);
+
+    border-radius: var(--radius-sm);
+
+    outline: none;
+
+    transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+
+}
+
+
+
+#urlContainer input::placeholder {
+
+    color: var(--ink-3);
+
+    opacity: 1;
+
+}
+
+
+
+#urlContainer input:focus {
+
+    border-color: var(--accent);
+
+    box-shadow: 0 0 0 3px var(--accent-soft);
+
+}
+
+
+
+#urlContainer button {
+
+    height: 32px;
+
+    padding: 0 12px;
+
+    font-family: var(--sans);
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    letter-spacing: -0.005em;
+
+    color: #1a1410;
+
+    background: var(--accent);
+
+    border: 1px solid transparent;
+
+    border-radius: var(--radius-sm);
+
+    cursor: pointer;
+
+    box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+
+    transition: background 0.18s var(--ease), box-shadow 0.18s var(--ease), transform 0.18s var(--ease);
+
+}
+
+
+
+[data-theme="light"] #urlContainer button { color: #ffffff; }
+
+#urlContainer button:disabled { opacity: 0.65; cursor: progress; }
+
+#urlContainer button:hover { background: var(--accent-strong); }
+
+#urlContainer button:active { transform: translateY(1px); box-shadow: none; }
+
+
+
+/* Sliders */
+
+#slidersGroup {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+}
+
+
+
+.sliderContainer {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 5px;
+
+    width: 100%;
+
+}
+
+
+
+.slider-head {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 10px;
+
+}
+
+
+
+.sliderContainer label {
+
+    font-size: 12px;
+
+    font-weight: 500;
+
+    color: var(--ink);
+
+    cursor: pointer;
+
+}
+
+
+
+.range-hint {
+
+    margin-left: 3px;
+
+    font-family: var(--mono);
+
+    font-size: 9px;
+
+    font-weight: 400;
+
+    letter-spacing: 0.05em;
+
+    color: var(--ink-3);
+
+}
+
+
+
+.readout {
+
+    min-width: 32px;
+
+    padding: 2px 6px;
+
+    font-family: var(--mono);
+
+    font-size: 11px;
+
+    font-weight: 500;
+
+    font-variant-numeric: tabular-nums;
+
+    text-align: center;
+
+    color: var(--ink);
+
+    background: var(--surface-sunken);
+
+    border: 1px solid var(--line);
+
+    border-radius: 5px;
+
+}
+
+
+
+input[type="range"] {
+
+    -webkit-appearance: none;
+
+    appearance: none;
+
+    width: 100%;
+
+    height: 14px;
+
+    margin: 0;
+
+    background: transparent;
+
+    outline: none;
+
+    cursor: pointer;
+
+}
+
+
+
+input[type="range"]::-webkit-slider-runnable-track {
+
+    height: 4px;
+
+    border-radius: 999px;
+
+    background: var(--line-strong);
+
+}
+
+
+
+input[type="range"]::-webkit-slider-thumb {
+
+    -webkit-appearance: none;
+
+    appearance: none;
+
+    width: 14px;
+
+    height: 14px;
+
+    margin-top: -5px;
+
+    background: var(--surface);
+
+    border: 2px solid var(--accent);
+
+    border-radius: 50%;
+
+    box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+
+    cursor: grab;
+
+    transition: box-shadow 0.18s var(--ease), transform 0.18s var(--ease);
+
+}
+
+
+
+input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.08); }
+
+input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(0.96); }
+
+
+
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+
+    box-shadow: 0 0 0 4px var(--accent-soft), 0 1px 3px rgba(0,0,0,0.35);
+
+}
+
+
+
+input[type="range"]::-moz-range-track {
+
+    height: 4px;
+
+    border-radius: 999px;
+
+    background: var(--line-strong);
+
+}
+
+
+
+input[type="range"]::-moz-range-thumb {
+
+    width: 10px;
+
+    height: 10px;
+
+    background: var(--surface);
+
+    border: 2px solid var(--accent);
+
+    border-radius: 50%;
+
+    box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+
+    cursor: grab;
+
+}
+
+
+
+input[type="range"]:focus-visible::-moz-range-thumb {
+
+    box-shadow: 0 0 0 4px var(--accent-soft);
+
+}
+
+
+
+/* ============ Viewer ============ */
+
+
+
+
+
+
+
+
+
+
+
+
+
+canvas {
+
+    position: relative;
+
+    z-index: 1;
+
+    display: block;
+
+    width: 100%;
+
+    height: 100%;
+
+    border-radius: var(--radius-lg);
+
+}
+
+
+
+/* DeepLab background worker status */
+
+.segWorkerStatus {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+    margin: 8px 0 4px;
+
+    padding: 7px 9px;
+
+    color: var(--ink-2);
+
+    background: var(--surface-sunken);
+
+    border: 1px solid var(--line);
+
+    border-left: 2px solid var(--accent);
+
+    border-radius: var(--radius-sm);
+
+    font-family: var(--mono);
+
+    font-size: 10px;
+
+    line-height: 1.35;
+
+}
+
+
+
+.segWorkerStatus[hidden] { display: none; }
+
+
+
+/* A roda so gira enquanto ha trabalho em andamento. Nos estados finais ela
+   vira um ponto parado, para o aviso continuar visivel sem parecer que ainda
+   esta carregando algo. */
+
+.segWorkerStatus[data-state="ready"] .segWorkerSpinner {
+
+    animation: none;
+
+    border-color: var(--accent);
+
+}
+
+.segWorkerStatus[data-state="error"] .segWorkerSpinner {
+
+    animation: none;
+
+    border-color: var(--accent-strong);
+
+    border-style: dotted;
+
+}
+
+
+
+.segWorkerSpinner {
+
+    flex: 0 0 auto;
+
+    width: 11px;
+
+    height: 11px;
+
+    border: 1.5px solid var(--line-strong);
+
+    border-top-color: var(--accent);
+
+    border-radius: 50%;
+
+    animation: seg-worker-spin 0.8s linear infinite;
+
+}
+
+
+
+@keyframes seg-worker-spin {
+
+    to { transform: rotate(360deg); }
+
+}
+
+
+
+/* DeepLab dataset and quality selectors */
+
+.modelOptionRow {
+
+    display: grid;
+
+    grid-template-columns: auto minmax(0, 1fr);
+
+    align-items: center;
+
+    gap: 8px;
+
+    margin: 8px 0 4px;
+
+}
+
+
+
+.modelOptionRow label {
+
+    font-size: 12px;
+
+    font-weight: 500;
+
+    color: var(--ink);
+
+    cursor: pointer;
+
+}
+
+
+
+.modelOptionRow select {
+
+    width: 100%;
+
+    min-width: 0;
+
+    height: 34px;
+
+    padding: 0 30px 0 10px;
+
+    font-family: var(--sans);
+
+    font-size: 12px;
+
+    font-weight: 500;
+
+    line-height: 1;
+
+    color: var(--ink);
+
+    background-color: var(--surface);
+
+    border: 1px solid var(--line-strong);
+
+    border-radius: var(--radius-sm);
+
+    outline: none;
+
+    cursor: pointer;
+
+    transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+
+}
+
+
+
+.modelOptionRow select:hover {
+
+    border-color: var(--accent);
+
+}
+
+
+
+.modelOptionRow select:focus-visible {
+
+    border-color: var(--accent);
+
+    box-shadow: 0 0 0 3px var(--accent-soft);
+
+}
+
+
+
+.modelOptionRow select[aria-busy="true"] {
+
+    cursor: progress;
+
+    opacity: 0.72;
+
+}
+
+
+
+.modelOptionRow option {
+
+    color: var(--ink);
+
+    background: var(--surface);
+
+}
+
+
+
+/* Os modelos guardados para offline. Nao ha botao: os pesos chegam com a
+   instalacao da app, e a nota diz o que ja esta guardado. */
+
+.segOfflineNote {
+
+    margin: 6px 0 0;
+
+    font-size: 12px;
+
+    line-height: 1.45;
+
+    color: var(--ink-2);
+
+}
+
+
+
+/* DeepLab mask layer, aligned to panel B.
+   The picture's place inside the canvas is published as CSS variables by the
+   canvas itself, so the mask always sits on the picture, with no lag. */
+
+.seg-mask {
+
+    position: absolute;
+
+    left: var(--img-left, 0%);
+
+    top: var(--img-top, 0%);
+
+    z-index: 2;
+
+    width: var(--img-width, 100%);
+
+    height: var(--img-height, 100%);
+
+    pointer-events: none;
+
+}
+
+
+
+.seg-mask[hidden] { display: none; }
+
+
+
+/* AI mask: the same layer idea as the DeepLab one, painted from the polygons
+   the hosted model returned. It is a separate canvas, so the two masks can be
+   compared and switched on their own. */
+
+.ai-mask { z-index: 2; opacity: 0.92; }
+
+.ai-mask[hidden] { display: none; }
+
+
+
+/* DeepLab legend */
+
+
+
+/* A confianca geral da imagem: a media das classes, pesada pela area que
+   cada uma cobre. */
+
+.segOverallRow {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 10px;
+
+    margin-top: 10px;
+
+    padding: 7px 9px;
+
+    background: var(--surface-sunken);
+
+    border: 1px solid var(--line);
+
+    border-radius: var(--radius-sm);
+
+}
+
+
+
+.segOverallLabel {
+
+    font-size: 11px;
+
+    font-weight: 600;
+
+    letter-spacing: 0.01em;
+
+    color: var(--ink-2);
+
+}
+
+.segLegend {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 3px;
+
+    margin-top: 8px;
+
+    padding: 8px;
+
+    max-height: 200px;
+
+    overflow-y: auto;
+
+    font-family: var(--mono);
+
+    font-size: 10px;
+
+    background: var(--surface-sunken);
+
+    border: 1px solid var(--line);
+
+    border-radius: var(--radius-sm);
+
+}
+
+
+
+.segLegend-title {
+
+    margin-bottom: 2px;
+
+    font-weight: 600;
+
+    color: var(--ink-2);
+
+}
+
+
+
+.segLegend-table {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+    table-layout: fixed;
+
+}
+
+
+
+.segLegend-table th,
+
+.segLegend-table td {
+
+    padding: 2px 0;
+
+    font-weight: 400;
+
+    line-height: 1.25;
+
+    text-align: right;
+
+    vertical-align: middle;
+
+}
+
+
+
+.segLegend-table th:first-child,
+
+.segLegend-table td:first-child {
+
+    width: auto;
+
+    text-align: left;
+
+}
+
+
+
+.segLegend-table th:nth-child(2),
+
+.segLegend-table td:nth-child(2) {
+
+    width: 44px;
+
+}
+
+
+
+.segLegend-table th:nth-child(3),
+
+.segLegend-table td:nth-child(3) {
+
+    width: 50px;
+
+}
+
+
+
+.segLegend-table thead th {
+
+    padding-bottom: 4px;
+
+    color: var(--ink-3);
+
+    font-size: 9px;
+
+    font-weight: 600;
+
+    border-bottom: 1px solid var(--line);
+
+}
+
+
+
+.segLegend-table tbody tr + tr td {
+
+    border-top: 1px solid var(--line);
+
+}
+
+
+
+.segLegend-class {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 5px;
+
+    min-width: 0;
+
+}
+
+
+
+.segLegend-swatch {
+
+    flex: none;
+
+    width: 10px;
+
+    height: 10px;
+
+    margin-top: 2px;
+
+    border: 1px solid rgba(0, 0, 0, 0.3);
+
+    border-radius: 2px;
+
+}
+
+
+
+.segLegend-name {
+
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+
+    color: var(--ink-2);
+
+}
+
+
+
+.segLegend-area {
+
+    color: var(--ink-3);
+
+    font-variant-numeric: tabular-nums;
+
+    white-space: nowrap;
+
+}
+
+
+
+.segLegend-confidence {
+
+    color: var(--ink-2);
+
+    font-weight: 600;
+
+    font-variant-numeric: tabular-nums;
+
+    white-space: nowrap;
+
+}
+
+
+
+.segLegend-item.is-filtered .segLegend-swatch {
+
+    opacity: 0.4;
+
+}
+
+
+
+.segLegend-item.is-filtered .segLegend-name {
+
+    color: var(--ink-3);
+
+    text-decoration: line-through;
+
+}
+
+
+
+.segLegend-note {
+
+    margin-top: 3px;
+
+    padding-top: 5px;
+
+    border-top: 1px solid var(--line);
+
+    color: var(--ink-3);
+
+    line-height: 1.35;
+
+}
+
+/* Canvas stage + selectable block grid */
+
+.canvas-stage {
+
+    position: relative;
+
+    z-index: 1;
+
+    width: 100%;
+
+}
+
+
+
+.grid-overlay {
+
+    border-radius: var(--radius-lg);
+    position: absolute;
+
+    left: 0;
+
+    top: 0;
+
+    width: 100%;
+
+    height: 100%;
+
+    z-index: 3;
+
+}
+
+
+
+.grid-overlay[hidden] { display: none; }
+
+
+
+.grid-cell {
+
+    position: absolute;
+
+    margin: 0;
+
+    padding: 0;
+
+    background: transparent;
+
+    border: 0;
+
+    outline: 1px solid rgba(255, 255, 255, 0.55);
+
+    outline-offset: -1px;
+
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+
+    cursor: crosshair;
+
+    -webkit-tap-highlight-color: transparent;
+
+    transition: background-color 0.16s var(--ease), outline-color 0.16s var(--ease);
+
+}
+
+
+
+.grid-cell:hover,
+
+.grid-cell:focus-visible {
+
+    background: rgba(226, 112, 79, 0.16);
+
+    outline-color: var(--accent);
+
+}
+
+
+
+.grid-cell:focus-visible {
+
+    outline-width: 2px;
+
+    outline-offset: -2px;
+
+    z-index: 2;
+
+}
+
+
+
+.grid-overlay.has-selection .grid-cell {
+
+    background: rgba(0, 0, 0, 0.42);
+
+    cursor: zoom-in;
+
+}
+
+
+
+.grid-overlay.has-selection .grid-cell:hover {
+
+    background: rgba(0, 0, 0, 0.26);
+
+}
+
+
+
+.grid-overlay.has-selection .grid-cell.is-selected,
+
+.grid-overlay.has-selection .grid-cell.is-selected:hover {
+
+    background: transparent;
+
+    outline: 2px solid var(--accent);
+
+    outline-offset: -2px;
+
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+
+    cursor: zoom-out;
+
+    z-index: 2;
+
+}
+
+
+
+.cell-num {
+
+    position: absolute;
+
+    top: 4px;
+
+    left: 4px;
+
+    min-width: 16px;
+
+    padding: 2px 4px;
+
+    font-family: var(--mono);
+
+    font-size: 9px;
+
+    font-weight: 500;
+
+    line-height: 1;
+
+    text-align: center;
+
+    color: #ffffff;
+
+    background: rgba(0, 0, 0, 0.55);
+
+    border-radius: 3px;
+
+    opacity: 0;
+
+    transition: opacity 0.16s var(--ease);
+
+}
+
+
+
+.grid-cell:hover .cell-num,
+
+.grid-cell:focus-visible .cell-num { opacity: 1; }
+
+
+
+.grid-cell.is-selected .cell-num {
+
+    opacity: 1;
+
+    background: var(--accent);
+
+}
+
+
+
+.grid-hint {
+
+    position: absolute;
+
+    bottom: calc(100% - var(--img-top, 0%) - var(--img-height, 100%) + 10px);
+
+    left: calc(var(--img-left, 0%) + var(--img-width, 100%) / 2);
+
+    z-index: 4;
+
+    padding: 4px 9px;
+
+    font-family: var(--mono);
+
+    font-size: 9px;
+
+    font-weight: 500;
+
+    letter-spacing: 0.06em;
+
+    text-transform: uppercase;
+
+    white-space: nowrap;
+
+    color: #ffffff;
+
+    background: rgba(15, 14, 12, 0.62);
+
+    border-radius: 999px;
+
+    transform: translateX(-50%);
+
+    pointer-events: none;
+
+    transition: opacity 0.18s var(--ease);
+
+}
+
+
+
+.grid-overlay:hover .grid-hint,
+
+.grid-overlay:focus-within .grid-hint,
+
+.grid-overlay.has-selection .grid-hint { opacity: 0; }
+
+
+
+/* ============ Tone sonification (panel B) ============ */
+
+#filtered {
+
+    cursor: crosshair;
+
+    touch-action: none;
+
+    -webkit-user-select: none;
+
+    user-select: none;
+
+    -webkit-touch-callout: none;
+
+}
+
+
+
+#filtered:focus-visible {
+
+    outline: 2px solid var(--accent);
+
+    outline-offset: 2px;
+
+}
+
+
+
+.canvas-stage.is-playing #filtered { cursor: cell; }
+
+
+
+.canvas-stage:hover .note-hint,
+
+.canvas-stage:focus-within .note-hint,
+
+.canvas-stage.is-playing .note-hint,
+
+.canvas-stage.is-used .note-hint { opacity: 0; }
+
+
+
+.note-badge {
+
+    position: absolute;
+
+    top: calc(var(--img-top, 0%) + 8px);
+
+    left: calc(var(--img-left, 0%) + 8px);
+
+    z-index: 4;
+
+    padding: 3px 7px 3px 6px;
+
+    font-family: var(--mono);
+
+    font-size: 10px;
+
+    font-weight: 500;
+
+    line-height: 1.2;
+
+    letter-spacing: 0.04em;
+
+    color: #ffffff;
+
+    background: rgba(15, 14, 12, 0.74);
+
+    border-left: 2px solid var(--accent);
+
+    border-radius: 3px;
+
+    pointer-events: none;
+
+}
+
+
+
+.note-dot {
+
+    position: absolute;
+
+    z-index: 4;
+
+    width: 18px;
+
+    height: 18px;
+
+    margin: -9px 0 0 -9px;
+
+    border: 2px solid var(--accent);
+
+    border-radius: 50%;
+
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.4);
+
+    pointer-events: none;
+
+}
+
+
+
+/* No modo coluna há uma sonda por coluna: os pontos são menores para não
+   tapar a imagem. O primeiro ponto é o da página, e sem esta classe ele
+   ficava maior do que os seus vizinhos. */
+.note-dot.is-column {
+
+    width: 10px;
+
+    height: 10px;
+
+    margin: -5px 0 0 -5px;
+
+}
+
+
+
+.canvas-stage.is-scanning .note-hint { opacity: 0; }
+
+.canvas-stage.is-scanning #filtered { cursor: default; }
+
+
+
+.note-badge.is-scan {
+
+    left: auto;
+
+    right: 8px;
+
+    border-left: 0;
+
+    border-right: 2px solid var(--accent);
+
+}
+
+
+
+/* O treino: o nivel e a imagem que estao no palco. Fica no topo, a
+   esquerda, logo abaixo do tom - a direita e da leitura, e a base ao meio
+   e da dica da varredura. */
+.note-badge.is-train {
+
+    top: calc(var(--img-top, 0%) + 30px);
+
+    left: calc(var(--img-left, 0%) + 8px);
+
+    right: auto;
+
+    transform: none;
+
+}
+
+
+
+.note-badge[hidden],
+
+.note-dot[hidden],
+
+.note-hint[hidden],
+
+#scanHint[hidden],
+
+.color-swatch[hidden],
+
+.color-name[hidden] { display: none; }
+
+
+
+.color-swatch {
+
+    position: absolute;
+
+    top: calc(var(--img-top, 0%) + 8px);
+
+    right: calc(100% - var(--img-left, 0%) - var(--img-width, 100%) + 8px);
+
+    z-index: 4;
+
+    width: 20px;
+
+    height: 20px;
+
+    border: 2px solid var(--line-strong);
+
+    border-radius: 3px;
+
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
+
+    pointer-events: none;
+
+}
+
+
+
+.color-name {
+
+    position: absolute;
+
+    top: calc(var(--img-top, 0%) + 8px);
+
+    right: calc(100% - var(--img-left, 0%) - var(--img-width, 100%) + 34px);
+
+    z-index: 4;
+
+    padding: 3px 7px;
+
+    font-family: var(--mono);
+
+    font-size: 10px;
+
+    font-weight: 500;
+
+    line-height: 1.2;
+
+    letter-spacing: 0.04em;
+
+    color: var(--paper);
+
+    background: var(--ink);
+
+    border: 1px solid var(--line);
+
+    border-radius: 3px;
+
+    pointer-events: none;
+
+    white-space: nowrap;
+
+}
+
+
+
+/* DeepLab class and confidence at the probed point */
+
+.seg-class-label {
+
+    position: absolute;
+
+    right: calc(100% - var(--img-left, 0%) - var(--img-width, 100%) + 8px);
+
+    bottom: calc(100% - var(--img-top, 0%) - var(--img-height, 100%) + 8px);
+
+    z-index: 5;
+
+    padding: 4px 7px;
+
+    font-family: var(--mono);
+
+    font-size: 10px;
+
+    font-weight: 600;
+
+    line-height: 1.2;
+
+    letter-spacing: 0.04em;
+
+    color: #ffffff;
+
+    background: rgba(15, 14, 12, 0.86);
+
+    border: 1px solid var(--line-strong);
+
+    border-right: 2px solid var(--accent);
+
+    border-radius: 3px;
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+
+    pointer-events: none;
+
+    white-space: nowrap;
+
+}
+
+
+
+.seg-class-label[hidden] { display: none; }
+
+
+
+/* ============ Automatic reading ============ */
+
+.sliderRow {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+}
+
+
+
+/* Nos paineis o controle vira um campo empilhado, como o mockup: rotulo e
+   valor na primeira linha, o range ocupando a largura toda abaixo. */
+.sheet .sliderRow {
+
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    align-items: center;
+
+    gap: 4px 10px;
+
+    padding: 6px 0;
+
+}
+
+/* Uma linha escondida nao aparece. O atributo `hidden` sozinho nao chega:
+   o `display: grid` e o `display: flex` de cima ganham a ele, porque sao
+   regras do ficheiro. */
+.sheet .sliderRow[hidden],
+
+.sheet .switchRow[hidden] {
+
+    display: none;
+
+}
+
+
+
+.sheet .sliderRow label {
+
+    grid-column: 1;
+
+    grid-row: 1;
+
+    font-size: 13px;
+
+}
+
+
+
+.sheet .sliderRow input[type="range"] {
+
+    grid-column: 1 / -1;
+
+    grid-row: 2;
+
+    width: 100%;
+
+}
+
+
+
+.sheet .sliderRow .readout { grid-column: 2; grid-row: 1; justify-self: end; }
+
+
+
+.sliderRow label {
+
+    flex: 0 0 auto;
+
+    font-size: 12px;
+
+    font-weight: 500;
+
+    color: var(--ink);
+
+    cursor: pointer;
+
+}
+
+
+
+.sliderRow input[type="range"] {
+
+    flex: 1 1 auto;
+
+    min-width: 0;
+
+}
+
+
+
+.sliderRow .readout {
+
+    flex: 0 0 auto;
+
+}
+
+
+
+.estRow {
+
+    display: flex;
+
+    gap: 6px;
+
+}
+
+
+
+/* Uma linha de aviso dentro do painel: o que falta para um controlo
+   funcionar. A cor e a do texto de segunda, para nao competir com os
+   controlos. */
+.panelNote {
+
+    margin: 2px 0 0;
+
+    font-size: 12px;
+
+    line-height: 1.35;
+
+    color: var(--ink-2);
+
+}
+
+
+
+.panelNote[hidden] {
+
+    display: none;
+
+}
+
+
+
+.est {
+
+    flex: 1 1 0;
+
+    min-width: 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 0;
+
+    padding: 4px 7px 5px;
+
+    background: var(--surface-sunken);
+
+    border: 1px solid var(--line);
+
+    border-radius: 6px;
+
+}
+
+
+
+.est-k {
+
+    font-family: var(--mono);
+
+    font-size: 9px;
+
+    letter-spacing: 0.05em;
+
+    text-transform: uppercase;
+
+    color: var(--ink-3);
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+}
+
+
+
+.est-v {
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    line-height: 1.2;
+
+    color: var(--ink);
+
+    font-variant-numeric: tabular-nums;
+
+    white-space: nowrap;
+
+}
+
+
+
+.switchRow {
+
+    display: flex;
+
+    align-items: center;
+
+}
+
+
+
+/* Nos paineis a linha do switch segue o mockup: rotulo a esquerda, track a
+   direita, com area de toque confortavel. Sem divisoria entre as opcoes —
+   as linhas separam-se so pelo espacamento. */
+.sheet .switchRow {
+
+    min-height: 44px;
+
+    padding: 8px 0;
+
+}
+
+
+
+.sheet .switchRow .switch {
+
+    display: flex;
+
+    flex-direction: row-reverse;
+
+    justify-content: space-between;
+
+    width: 100%;
+
+    gap: 12px;
+
+}
+
+
+
+.sheet .switchRow .switch-text {
+
+    font-size: 13px;
+
+    font-weight: 500;
+
+}
+
+
+
+.guidanceOptions {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 6px;
+
+}
+
+
+
+.guidanceOptions .sliderRow {
+
+    margin-top: 4px;
+
+}
+
+
+
+.switch {
+
+    position: relative;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 9px;
+
+    font-size: 12px;
+
+    font-weight: 500;
+
+    line-height: 1.25;
+
+    color: var(--ink);
+
+    cursor: pointer;
+
+    -webkit-user-select: none;
+
+    user-select: none;
+
+}
+
+
+
+.switch input,
+.master input {
+
+    position: absolute;
+
+    width: 1px;
+
+    height: 1px;
+
+    margin: -1px;
+
+    padding: 0;
+
+    opacity: 0;
+
+    pointer-events: none;
+
+}
+
+
+
+.switch-track {
+
+    position: relative;
+
+    flex: 0 0 auto;
+
+    width: 38px;
+
+    height: 22px;
+
+    background: var(--surface-sunken);
+
+    border: 1px solid var(--line-strong);
+
+    border-radius: 999px;
+
+    transition: background 0.18s var(--ease), border-color 0.18s var(--ease);
+
+}
+
+
+
+.switch-knob {
+
+    position: absolute;
+
+    top: 1px;
+
+    left: 1px;
+
+    width: 18px;
+
+    height: 18px;
+
+    background: var(--ink-3);
+
+    border-radius: 50%;
+
+    box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+
+    transition: transform 0.18s var(--ease), background 0.18s var(--ease);
+
+}
+
+
+
+.switch:hover .switch-track { border-color: var(--accent); }
+
+
+
+.switch input:checked + .switch-track {
+
+    background: var(--accent);
+
+    border-color: var(--accent);
+
+}
+
+
+
+.switch input:checked + .switch-track .switch-knob {
+
+    background: #ffffff;
+
+    transform: translateX(16px);
+
+}
+
+
+
+.switch input:focus-visible + .switch-track {
+
+    box-shadow: 0 0 0 3px var(--accent-soft);
+
+}
+
+
+
+
+
+
+
+/* Status toast */
+
+
+
+
+/* ============ Credits ============ */
+
+
+
+
+
+/* ============ Roomier spacing on tall screens ============ */
+
+@media (min-height: 820px){
+
+    :root {
+
+        --pad-y: clamp(18px, 3vh, 34px);
+
+        --gap-y: clamp(16px, 2.2vh, 24px);
+
+    }
+
+}
+
+
+
+/* ============ Tight fit on short screens ============ */
+
+@media (max-height: 700px){
+
+    :root {
+
+        --pad-y: 12px;
+
+        --gap-y: 10px;
+
+    }
+
+}
+
+
+
+/* ============ Responsive ============ */
+
+@media (min-width: 720px){
+
+    /* Roomier controls once the window has width to spare. */
+
+    #dropzone {
+
+        min-height: clamp(54px, 8vh, 108px);
+
+    }
+
+
+
+    #slidersGroup {
+
+        gap: clamp(7px, 1.1vh, 16px);
+
+    }
+
+
+
+    .sliderContainer {
+
+        gap: clamp(4px, 0.7vh, 9px);
+
+    }
+
+}
+
+
+
+@media (max-width: 400px){
+
+    .topbar h1 { font-size: 18px; }
+
+}
+
+
+
+@media (prefers-reduced-motion: reduce){
+
+    * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+
+    .segWorkerSpinner { animation: none !important; border-color: var(--accent); }
+
+}
+
+/* ============ App shell (dock + floating panels) ============ */
+
+/* A pagina nao rola: so o painel rola, dentro de si mesmo.
+
+   A casca fica GRUDADA na janela — o body com `position: fixed` e `inset: 0`
+   — em vez de depender so de 100% de altura. Assim nenhum navegador, nem a
+   emulacao de dispositivo do Edge (que recalcula a cada rotacao ou a cada
+   mudanca de zoom), consegue esticar a pagina alem da tela: o documento
+   inteiro tem exatamente o tamanho da janela e nao ha rolagem. */
+
+html, body {
+
+    width: 100%;
+
+    height: 100%;
+
+    overflow: hidden;
+
+    overscroll-behavior: none;
+
+}
+
+
+
+body {
+
+    position: fixed;
+
+    inset: 0;
+
+    min-height: 0;
+
+}
+
+
+
+#frame {
+
+    display: grid;
+
+    grid-template-rows: minmax(0, 1fr);
+
+    min-height: 0;
+
+    overflow: hidden;
+
+}
+
+
+
+/* ============ Duas versoes do mesmo site ============
+   O site tem duas versoes, e a tela escolhe qual:
+
+   TELA EM PAISAGEM (a largura passa da altura — desktop, celular deitado)
+   o site gira de pe, em colunas: a barra do topo vira uma coluna na
+   esquerda (as pilulas em cima, a marca no pe), a imagem ocupa o meio e a
+   coluna da direita empilha o controle remoto em cima do menu.
+
+   TELA EM RETRATO (a altura passa da largura — o celular de pe) o site fica
+   deitado, em linhas: a barra do topo em cima, a imagem no meio e, embaixo,
+   o controle remoto e o menu lado a lado.
+
+   Estas regras sao a versao DEITADA, para a tela em retrato. A versao de
+   COLUNAS, para a tela em paisagem, esta no media query
+   (min-aspect-ratio: 1/1) mais abaixo. */
+
+.app {
+
+    height: 100%;
+
+    display: grid;
+
+    grid-template-rows: auto minmax(0, 1fr) auto;
+
+    grid-template-columns: minmax(0, 1fr);
+
+    min-height: 0;
+
+    overflow: hidden;
+
+}
+
+
+
+/* ---- Barra do topo ---- */
+
+.topbar {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 16px;
+
+    padding: 10px clamp(14px, 2.4vw, 26px);
+
+    background: var(--surface);
+
+    border-bottom: 1px solid var(--line);
+
+}
+
+
+
+.topbar h1 {
+
+    display: flex;
+
+    align-items: baseline;
+
+    flex-wrap: wrap;
+
+    gap: 3px 10px;
+
+    font-size: clamp(19px, 2.1vw, 26px);
+
+    font-weight: 600;
+
+    letter-spacing: -0.025em;
+
+    line-height: 1.1;
+
+    color: var(--ink);
+
+}
+
+
+
+/* ---- Palco: o cartao da imagem no meio ---- */
+
+.stage {
+
+    grid-row: 2;
+
+    position: relative;
+
+    min-height: 0;
+
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr);
+
+    grid-template-rows: minmax(0, 1fr);
+
+    gap: 10px;
+
+    padding: clamp(12px, 2vw, 22px);
+
+}
+
+
+
+.pane {
+
+    display: grid;
+
+    grid-template-rows: minmax(0, 1fr);
+
+    min-height: 0;
+
+    background: var(--surface);
+
+
+
+    border-radius: 14px;
+
+    overflow: hidden;
+
+}
+
+
+
+.pane[hidden] { display: none; }
+
+
+
+/* A cabececa do card so carregava a barra de ferramentas, que hoje mora no
+   cartao proprio ao lado. A area do canvas ganha o que era dela. */
+/* No desktop as duas guias continuam visiveis: elas escolhem qual das duas
+   imagens ocupa o palco, e o palco inteiro sobra para o canvas. */
+
+
+
+.pane-body {
+
+    position: relative;
+
+    min-height: 0;
+
+    display: grid;
+
+    place-items: stretch;
+
+    padding: 10px;
+
+    overflow: hidden;
+
+    container-type: size;
+
+}
+
+
+
+/* O cartao ocupa a area toda: o canvas assume a forma da tela e a foto e
+   encaixada dentro dele, sem girar, sem distorcer e sem cortar. */
+
+.plate {
+
+    position: relative;
+
+    border-radius: 14px;
+
+    overflow: hidden;
+
+    width: 100%;
+
+    height: 100%;
+
+}
+
+
+
+/* ---- Menu: um cartao na barra de baixo ----
+   O menu e o MESMO card nas duas versoes: seis itens em DUAS colunas de
+   tres linhas, sempre na mesma ordem (Imagem, Quantizacao, Segmentacao,
+   Leitura, Voz, Revisao). No retrato ele fica ao lado do controle remoto;
+   na paisagem, na coluna da direita. */
+
+.dock {
+
+    position: relative;
+
+    z-index: 22;
+
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    grid-template-rows: repeat(3, minmax(44px, 1fr));
+
+    /* Quando a coluna não caber, o menu ROLA por dentro em vez de ser
+       espremido: uma linha nunca encolhe abaixo dos 44 px do alvo de toque. */
+
+    overflow-y: auto;
+
+    gap: 4px;
+
+    flex: 1 1 0;
+
+    min-width: 0;
+
+    min-height: 0;
+
+    padding: 8px;
+
+    background: var(--surface);
+
+    border: 1px solid var(--line);
+
+    border-radius: 14px;
+
+}
+
+
+
+.dock-btn {
+
+    display: grid;
+
+    justify-items: center;
+
+    align-content: center;
+
+    gap: 4px;
+
+    /* Alvo de toque: nada de encolher abaixo dos 44 px. */
+
+    min-width: 44px;
+
+    min-height: 44px;
+
+    padding: 8px 2px;
+
+    border: 0;
+
+    background: none;
+
+    border-radius: 10px;
+
+    cursor: pointer;
+
+    color: var(--ink-3);
+
+}
+
+
+
+.dock-btn:hover { background: var(--sunken); color: var(--ink); }
+
+.dock-btn[aria-selected="true"] { color: var(--accent-strong); }
+
+.dock-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+
+
+.dock-btn .ic {
+
+    width: 19px;
+
+    height: 19px;
+
+    stroke: currentColor;
+
+    fill: none;
+
+    stroke-width: 1.7;
+
+    stroke-linecap: round;
+
+    stroke-linejoin: round;
+
+}
+
+
+
+.dock-btn .lb {
+    font: 500 9.5px/1.1 var(--sans);
+    text-align: center;
+    letter-spacing: -0.01em;
+    /* Uma linha so, como no backup: o que nao cabe e cortado com reticencias,
+       nunca partido a meio de uma palavra ("Configuracoe" + "s" lia-se como
+       um defeito de desenho). O nome inteiro continua no nome acessivel do
+       botao, que e o que um leitor de ecra le. */
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+
+/* ---- Paineis flutuantes ---- */
+
+.scrim {
+
+    position: fixed;
+
+    inset: 0;
+
+    background: rgba(21, 20, 18, 0.34);
+
+    opacity: 0;
+
+    pointer-events: none;
+
+
+    /* Acima do menu e do controle (que ficam em 22): com um painel aberto,
+       eles escurecem junto com o resto da tela. */
+
+    z-index: 24;
+
+}
+
+
+
+/* O fundo escurece, mas NAO intercepta clique: com um painel aberto o usuário precisa continuar agarrando nas setas e no menu. Fechar é só no X (e no Esc). */
+.scrim.show { opacity: 1; }
+
+
+
+/* ---- Paineis flutuantes ----
+   Na tela em retrato os paineis abrem sobre a imagem, como uma folha que
+   sobe por cima do palco. Na tela em paisagem eles abrem como uma coluna
+   ao lado da imagem (ver o media query abaixo). */
+
+.sheet {
+
+    position: fixed;
+
+    left: 50%;
+
+    transform: translate(-50%, 14px);
+
+    bottom: calc(74px + env(safe-area-inset-bottom));
+
+    /* `100%` e nao `100vw`: o 100vw conta a barra de rolagem do navegador e
+       esticaria o painel alem da tela. */
+
+    width: min(560px, calc(100% - 28px));
+
+    max-height: min(64dvh, 560px);
+
+    display: grid;
+
+    grid-template-rows: auto minmax(0, 1fr);
+
+    background: var(--surface);
+
+    border: 1px solid var(--line);
+
+    border-radius: 16px;
+
+    box-shadow: 0 -18px 54px -20px rgba(0, 0, 0, 0.34), 0 2px 10px rgba(0, 0, 0, 0.1);
+
+    opacity: 0;
+
+    pointer-events: none;
+
+
+    /* Acima do menu e do controle (que ficam em 22): o painel nao fica por
+       baixo do cartao do menu. */
+
+    z-index: 26;
+
+}
+
+
+
+.sheet.show { opacity: 1; transform: translate(0, 0); pointer-events: auto; }
+
+.sheet[hidden] { display: none; }
+
+/* No celular estreito o painel cobre a tela, scrim por cima da imagem. */
+
+@media (max-width: 720px) {
+
+    .sheet {
+
+        right: 14px;
+
+        left: 14px;
+
+        width: auto;
+
+    }
+
+}
+
+
+
+.sheet-head {
+
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 10px;
+
+    padding: 12px 14px;
+
+    border-bottom: 1px solid var(--line);
+
+}
+
+
+
+.sheet-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+
+
+.sheet-tools { display: flex; align-items: center; gap: 4px; }
+
+
+
+.sheet-close {
+
+    width: 30px;
+
+    height: 30px;
+
+    border-radius: 999px;
+
+    border: 1px solid var(--line);
+
+    background: var(--sunken);
+
+    color: var(--ink-2);
+
+    display: grid;
+
+    place-items: center;
+
+    cursor: pointer;
+
+    font-size: 13px;
+
+    line-height: 1;
+
+}
+
+
+
+.sheet-close:hover { border-color: var(--accent); color: var(--accent); }
+
+.sheet-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+
+
+.sheet-body {
+
+    position: relative;
+
+    overflow: auto;
+
+    padding: 14px;
+
+    overscroll-behavior: contain;
+
+}
+
+
+
+.sheet-note {
+
+    font-size: 12.5px;
+
+    color: var(--ink-2);
+
+    line-height: 1.5;
+
+    border-top: 1px solid var(--line);
+
+    padding-top: 12px;
+
+    margin-top: 6px;
+
+}
+
+/* A nota que encosta no cabecalho nao leva barra: o cabecalho ja tem a sua
+   borda inferior, e duas linhas coladas leem como um erro de desenho, nao como
+   uma separacao. A barra continua em todas as outras notas - ai ela separa
+   blocos de conteudo, que e o trabalho dela. Uma regra so, sem tocar em HTML. */
+.sheet-body > .sheet-note:first-child {
+
+    border-top: 0;
+
+    padding-top: 0;
+
+    margin-top: 0;
+
+}
+
+/* A seção reservada é curta de propósito; um corpo mínimo dá espaço ao balão de
+   ajuda sem mexer nas secções que já têm conteúdo. */
+#p-review .sheet-body { min-height: 180px; }
+
+
+
+.credits-line {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 4px 12px;
+
+    font-size: 11.5px;
+
+    color: var(--ink-3);
+
+    margin-top: 10px;
+
+}
+
+
+
+/* O mestre do painel usa o mesmo switch do resto, com area de toque confortavel. */
+
+.sheet .master { display: inline-flex; align-items: center; padding: 10px 2px; }
+
+
+
+/* Desligado: as configuracoes do painel ficam cinzas e sem interacao. */
+
+.sheet:has(.master input:not(:checked)) .sheet-body {
+
+    opacity: 0.5;
+
+    filter: grayscale(1);
+
+    pointer-events: none;
+
+}
+
+/* A leitura automatica pode ser configurada com ela desligada: e assim que
+   se escolhe o modo, o numero de sondas e o comprimento das notas. */
+
+#p-read:has(.master input:not(:checked)) .sheet-body {
+
+    opacity: 1;
+
+    filter: none;
+
+    pointer-events: auto;
+
+}
+
+
+
+.help {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--ink-3);
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    cursor: help;
+    transition: color 0.18s var(--ease), border-color 0.18s var(--ease), background 0.18s var(--ease);
+}
+
+.help:hover {
+    color: var(--surface);
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.help-pop {
+    position: absolute;
+    top: calc(100% + 7px);
+    left: 0;
+    z-index: 5;
+    width: 272px;
+    max-width: 100%;
+    padding: 9px 11px;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: left;
+    white-space: normal;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s var(--ease);
+}
+
+.help-pop b { color: var(--ink); font-weight: 600; }
+
+.help:hover + .help-pop,
+.help:focus-visible + .help-pop,
+.help + .help-pop.open { opacity: 1; }
+
+
+
+/* No layout de painéis a ajuda é um balão flutuante SOBRE o corpo: clicar no
+   "?" abre um cartão absoluto, preso ao corpo e com rolagem própria. Ele não
+   entra no fluxo, então as configurações não se deslocam nem encolhem. */
+.sheet .help-pop {
+
+    position: absolute;
+
+    top: 8px;
+
+    left: 8px;
+
+    right: 8px;
+
+    z-index: 6;
+
+    width: auto;
+
+    max-width: none;
+
+    max-height: calc(100% - 16px);
+
+    overflow: auto;
+
+    display: none;
+
+    margin: 0;
+
+    padding: 12px 14px;
+
+    border-radius: var(--radius-md);
+
+    background: var(--surface);
+
+    opacity: 1;
+
+    pointer-events: auto;
+
+}
+
+.sheet .help-pop.open { display: block; }
+
+/* Com o balão aberto o corpo não rola por trás dele; o balão rola por dentro. */
+.sheet-body:has(.help-pop.open) { overflow: hidden; }
+
+/* ---- Idioma: circulo quando fechado, larga quando aberta ---- */
+
+.langbox { position: relative; display: inline-flex; }
+
+
+
+.lang-toggle {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 34px;
+
+    height: 34px;
+
+    padding: 0;
+
+    color: var(--ink-2);
+
+    background: var(--surface);
+
+    border: 1px solid var(--line-strong);
+
+    border-radius: var(--radius-md);
+
+    cursor: pointer;
+
+    overflow: hidden;
+
+}
+
+
+
+.lang-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+.lang-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+
+
+.lang-toggle .code { font: 700 12px/1 var(--mono); letter-spacing: 0.06em; white-space: nowrap; }
+
+
+
+.lang-toggle[aria-expanded="true"] {
+
+    width: 34px;
+
+    min-width: 0;
+
+    padding: 0;
+
+    color: var(--accent);
+
+    border-color: var(--accent);
+
+    border-radius: var(--radius-md);
+
+}
+
+
+
+
+
+
+
+/* ---- Celular estreito: o painel cobre a tela ----
+   Na tela em retrato, num celular, a barra de baixo e alta: o painel entao
+   ocupa a tela toda, com o fundo escurecido por cima, em vez de brigar por
+   espaco com o controle remoto. */
+
+@media (max-width: 720px) {
+
+    .dock-btn .lb { font-size: 10px; }
+
+    .sheet {
+
+        left: 14px;
+
+        right: 14px;
+
+        bottom: 14px;
+
+        transform: translate(0, 14px);
+
+        width: auto;
+
+        max-height: calc(100dvh - 28px);
+
+    }
+
+
+
+    .sheet.show { transform: translate(0, 0); }
+
+}
+
+
+
+/* O mestre de cada painel: o mesmo switch do resto, com area de toque folgada
+   e sem rotulo, porque o titulo do painel ja diz o que ele liga. */
+.sheet .master { display: inline-flex; align-items: center; padding: 10px 2px; }
+
+.sheet .master input:focus-visible + .switch-track {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+/* O mestre dos paineis usa o mesmo track dos switches, mas mora num label
+   .master, nao num .switch: as regras de cor precisam do proprio seletor. */
+.master input:checked + .switch-track { background: var(--accent); }
+
+.master input:checked + .switch-track .switch-knob { transform: translateX(16px); }
+/* Ajuda do palco: um "?" redondo na barra do topo que abre o painel de
+   explicacao. Antes ele flutuava sobre os cartoes e cobria o botao de tema. */
+.stage-help {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink-2);
+    font: 600 13px/1 var(--sans);
+    cursor: pointer;
+}
+
+.stage-help:hover { border-color: var(--accent); color: var(--accent); }
+.stage-help:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+
+
+/* ---- A barra de baixo: o menu e o controle remoto lado a lado ---- */
+
+.rail {
+
+    grid-row: 3;
+
+    display: flex;
+
+    flex-direction: row;
+
+    align-items: stretch;
+
+    gap: 10px;
+
+    min-height: 0;
+
+    padding: 0 clamp(12px, 2vw, 22px) clamp(12px, 2vw, 22px);
+
+}
+
+
+
+/* No retrato o menu vem primeiro (a esquerda) e o controle remoto depois (a
+   direita): a leitura natural, e a mesma ordem do deitado — la eles tambem
+   empilham nessa ordem. */
+
+@media (max-aspect-ratio: 1/1) {
+
+    .dock { order: 1; }
+
+    .ctl-card { order: 2; }
+
+}
+
+
+
+/* ---- O cartao dos controles ----
+   O controle remoto: o direcional em cruz em cima e as duas pilulas
+   (Quadrantes e Original) embaixo. O rotulo some quando o cartao fica
+   estreito, mas o aria-label continua sendo o texto para todos.
+
+   O cartao e o MESMO nas duas versoes do site (deitado e de pe): a cruz
+   fica sempre em cima, as pilulas sempre embaixo, na mesma ordem. O que
+   muda e apenas se os dois cartoes ficam lado a lado (retrato) ou em
+   coluna (paisagem) — quem usa o app encontra os botoes no mesmo lugar
+   nos dois casos. */
+
+.ctl-card {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 12px;
+
+    padding: 10px 12px;
+
+    background: var(--surface);
+
+    border: 1px solid var(--line);
+
+    border-radius: 14px;
+
+    container-type: normal;
+
+    /* O cartao pede a largura do seu conteudo: o menu e que fica com a
+       sobra, nao o controle remoto. (Sem `container-type`, que faria o
+       cartao se medir sem olhar o conteudo e encolher a nada.) */
+
+    flex: 0 0 auto;
+
+    width: max-content;
+
+    min-width: 0;
+
+    min-height: 0;
+
+}
+
+
+
+.ctl-main {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 10px;
+
+}
+
+
+
+.ctl-actions {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 10px;
+
+}
+
+
+
+/* As pilulas: Quadrantes e Original. O rotulo some quando o cartao fica
+   estreito (coluna lateral, no deitado), mas o aria-label continua. */
+
+.ctl-btn {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 7px;
+
+    min-width: 44px;
+
+    min-height: 44px;
+
+    padding: 0 14px;
+
+    border: 1px solid var(--line-strong);
+
+    border-radius: var(--radius-md);
+
+    background: var(--surface);
+
+    color: var(--ink-3);
+
+    font: 600 12px/1 var(--sans);
+
+    letter-spacing: -0.01em;
+
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    transition: color 0.16s var(--ease), background-color 0.16s var(--ease), border-color 0.16s var(--ease);
+
+}
+
+.ctl-btn:hover { color: var(--ink); border-color: var(--accent); }
+
+.ctl-btn[aria-pressed="true"] { color: var(--accent-strong); background: var(--accent-soft); border-color: var(--accent); }
+
+.ctl-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Desabilitado nao e partido: o botao continua a ter a forma e a cor de um
+   botao, so que mais apagado. A 0.4 ficava com ar de coisa avariada - e o
+   Voltar, que na tela principal so fica desabilitado quando nao ha nada
+   para desfazer, parecia uma falha e nao uma espera. */
+.ctl-btn:disabled { opacity: 0.55; cursor: default; }
+
+/* O `hidden` de um botao: o `display: inline-flex` do botao ganha ao
+   `display: none` do browser, e o botao ficava no cartao como um espaco
+   vazio. A lanterna e o botao que so aparece com a camera aberta. */
+.ctl-btn[hidden] { display: none; }
+
+.ctl-btn .ic {
+
+    width: 17px;
+
+    height: 17px;
+
+    flex: none;
+
+    stroke: currentColor;
+
+    fill: none;
+
+    stroke-width: 1.7;
+
+    stroke-linecap: round;
+
+    stroke-linejoin: round;
+
+}
+
+
+
+/* As setas: quatro alvos de 44 px em CRUZ — a seta para cima em cima, a
+   seta para baixo embaixo, e esquerda e direita nas pontas, com o meio
+   vazio: a forma de um +, igual a um controle de videogame. */
+
+.dir-pad {
+
+    display: grid;
+
+    grid-template-columns: repeat(3, 44px);
+
+    grid-template-rows: repeat(3, 44px);
+
+    gap: 3px;
+
+    flex: none;
+
+}
+
+.dir-pad #dirUp { grid-area: 1 / 2; }
+
+.dir-pad #dirLeft { grid-area: 2 / 1; }
+
+.dir-pad #dirRight { grid-area: 2 / 3; }
+
+.dir-pad #dirDown { grid-area: 3 / 2; }
+
+
+
+/* O botao de Quadrantes fica no CENTRO do +: onde o meio do controle fica
+   vazio, ele liga e desliga a grade. E a MESMA tecla das setas — mesmo
+   tamanho, mesma borda, mesma sombra, mesmo raio — so com o icone da grade.
+   Ligado, ele acende no laranja do tema. O nome continua no aria-label. */
+
+.dir-pad #quadMode {
+
+    grid-area: 2 / 2;
+
+    width: 44px;
+
+    height: 44px;
+
+    min-width: 44px;
+
+    min-height: 44px;
+
+    padding: 0;
+
+    gap: 0;
+
+    border-radius: 12px;
+
+    font: 600 12px/1 var(--sans);
+
+    letter-spacing: -0.01em;
+
+}
+
+
+
+.dir-pad #quadMode .lb { display: none; }
+
+
+
+/* Ligado, o botao do centro fica no laranja — como as setas ficam no hover. */
+
+.dir-pad #quadMode[aria-pressed="true"] {
+
+    color: var(--accent-strong);
+
+    background: var(--accent-soft);
+
+    border-color: var(--accent);
+
+}
+
+
+
+.dir-pad #quadMode:hover { color: var(--ink); border-color: var(--accent); }
+
+.dir-pad #quadMode[aria-pressed="true"]:hover { color: var(--accent-strong); border-color: var(--accent); }
+
+
+
+/* O mostrador do controle: em que bloco a leitura esta. Ele fica fora da
+   tela — o numero do bloco e anunciado pela voz e vive no aria-label das
+   setas, entao o cartao nao precisa de nenhum mostrador. */
+
+.dir-hub {
+
+    display: none;
+
+    place-items: center;
+
+    align-content: center;
+
+    padding: 5px 10px;
+
+    border: 1px solid var(--line);
+
+    border-radius: 999px;
+
+    background: var(--surface-sunken);
+
+    color: var(--ink-2);
+
+    font: 600 13px/1 var(--mono);
+
+    letter-spacing: 0.02em;
+
+}
+
+.dir-hub small {
+
+    display: block;
+
+    margin-top: 3px;
+
+    font: 500 8px/1 var(--mono);
+
+    letter-spacing: 0.1em;
+
+    text-transform: uppercase;
+
+    color: var(--ink-3);
+
+}
+
+
+
+/* Os rotulos das pilulas: ficam so onde cabem. A tela em paisagem (o cartao
+   numa coluna estreita) e o celular em pe mostram so os icones; o texto
+   continua no aria-label. */
+
+
+
+/* A tecla de direcao: 44 px de alvo, com cara de tecla de controle. */
+
+.tool-btn {
+
+    display: grid;
+
+    place-items: center;
+
+    width: 44px;
+
+    height: 44px;
+
+    padding: 0;
+
+    border: 1px solid var(--line-strong);
+
+    border-radius: 12px;
+
+    background: var(--surface);
+
+    color: var(--ink-3);
+
+    cursor: pointer;
+
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+    transition: transform 0.1s var(--ease), box-shadow 0.1s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
+
+}
+
+.tool-btn:hover { color: var(--ink); border-color: var(--accent); }
+
+.tool-btn:active { transform: translateY(2px); box-shadow: none; }
+
+.tool-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.tool-btn:disabled { opacity: 0.35; cursor: default; }
+
+.tool-btn .ic {
+
+    width: 19px;
+
+    height: 19px;
+
+    stroke: currentColor;
+
+    fill: none;
+
+    stroke-width: 1.8;
+
+    stroke-linecap: round;
+
+    stroke-linejoin: round;
+
+}
+
+
+
+/* ============ Tela em retrato: a barra de baixo ============
+   Os dois cartoes ficam sempre LADO A LADO — o menu de um lado, o controle
+   remoto do outro. O layout de dentro de cada cartao e o mesmo do desktop:
+   o menu em duas colunas de tres linhas, o direcional em cruz em cima e as
+   pilulas embaixo. So o tamanho muda: no celular as teclas do direcional
+   encolhem para 40 px e as pilulas ficam so com os icones. */
+
+@media (max-aspect-ratio: 1/1) and (max-width: 700px) {
+
+    /* O controle remoto compacto: sem rotulos e com teclas de 40 px —
+       largura para o menu. */
+
+    .ctl-btn { padding: 0; width: 44px; }
+
+    .ctl-btn .lb { display: none; }
+
+    .ctl-card { gap: 10px; padding: 8px 10px; }
+
+    .dir-pad {
+
+        grid-template-columns: repeat(3, 40px);
+
+        grid-template-rows: repeat(3, 40px);
+
+    }
+
+
+
+    .dir-pad .tool-btn { width: 40px; height: 40px; }
+
+    .dir-pad #quadMode { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
+
+    .dir-pad .tool-btn .ic { width: 17px; height: 17px; }
+
+    /* No celular o botao Original fica ACIMA das setas, nao abaixo: com a tela de pe o polegar chega primeiro nele, e ele e o que se compara com a imagem processada o tempo todo. No desktop (a consulta de paisagem) a ordem continua setas em cima, Original embaixo. */
+    .ctl-actions { order: -1; }
+
+}
+
+
+
+/* Com a barra de baixo alta o painel ocupa a tela toda, com o fundo
+   escurecido, em vez de ficar por cima dela. */
+
+@media (max-aspect-ratio: 1/1) and (max-width: 700px) {
+
+    .sheet {
+
+        left: 14px;
+
+        right: 14px;
+
+        bottom: 14px;
+
+        transform: translate(0, 14px);
+
+        width: auto;
+
+        max-height: calc(100dvh - 28px);
+
+    }
+
+
+
+    .sheet.show { transform: translate(0, 0); }
+
+}
+
+
+/* ============ Tela em paisagem: o site de pe ============
+   Quando a largura passa da altura - desktop, tablet deitado, celular
+   deitado - o site fica de pe, em duas colunas: a barra do topo continua
+   no TOPO, horizontal, com a marca e as pilulas na mesma ordem do celular;
+   o cartao do palco ocupa o meio, com a altura toda da tela; e a coluna da
+   direita empilha o controle remoto em cima do menu, como um controle de
+   verdade apoiado ao lado da imagem. So a disposicao muda: o texto continua
+   de pe e o menu continua na mesma ordem. */
+
+@media (min-aspect-ratio: 1/1) {
+
+    .app {
+
+        grid-template-columns: minmax(0, 1fr) auto;
+
+        grid-template-rows: auto minmax(0, 1fr);
+
+    }
+
+
+
+    /* ---- Cabecalho: barra horizontal em cima, igual a do celular ---- */
+
+    .topbar {
+
+        grid-column: 1 / -1;
+
+        grid-row: 1;
+
+        flex-direction: row;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        gap: 16px;
+
+        padding: 10px clamp(14px, 2.4vw, 26px);
+
+        border-bottom: 1px solid var(--line);
+
+        border-right: 0;
+
+    }
+
+
+
+    /* As pilulas voltam a ficar em linha, na ordem ?, tema e idioma. */
+
+    .masthead-tools {
+
+        order: 0;
+
+        flex-direction: row;
+
+        flex-wrap: nowrap;
+
+        gap: 8px;
+
+    }
+
+
+
+    /* A marcafica horizontal, no topo: o nome se le normalmente, no mesmo
+       lugar em que fica no celular. */
+
+    .topbar h1 {
+
+        writing-mode: horizontal-tb;
+
+        transform: none;
+
+        margin-top: 0;
+
+        font-size: clamp(19px, 2.1vw, 26px);
+
+        white-space: nowrap;
+
+    }
+
+
+
+    /* ---- Palco: cartao no meio, com a altura toda ---- */
+
+    .stage {
+
+        grid-column: 1;
+
+        grid-row: 2;
+
+        gap: 10px;
+
+        padding: clamp(10px, 1.4vw, 18px);
+
+    }
+
+
+
+    /* ---- A coluna da direita: controles em cima, menu embaixo ---- */
+
+    .rail {
+
+        grid-column: 2;
+
+        grid-row: 2;
+
+        flex-direction: column;
+
+        align-items: stretch;
+
+        width: clamp(166px, 15vw, 196px);
+
+        padding: clamp(10px, 1.4vw, 18px);
+
+        padding-left: 0;
+
+        /* A coluna nunca passa da altura da tela: se nao couber, o menu rola
+           dentro do proprio cartao. */
+
+        min-height: 0;
+
+        overflow: hidden;
+
+    }
+
+
+
+    .ctl-card {
+
+        gap: 12px;
+
+        padding: 12px 10px;
+
+        /* Na coluna o cartao e que acompanha a largura da coluna, e nao o
+           contrario. */
+
+        min-width: 0;
+
+        width: 100%;
+
+    }
+
+
+
+    /* O menu vira o cartao de baixo da coluna — as mesmas duas colunas de
+       tres linhas do retrato. */
+
+    .dock {
+
+        flex: 1;
+
+        /* Numa tela deitada muito baixa o cartao do menu encolhe e os itens
+           rolam dentro dele — a pagina nunca cresce alem da tela. */
+
+        min-height: 0;
+
+        overflow-x: hidden;
+
+        overflow-y: auto;
+
+        overscroll-behavior: contain;
+
+    }
+
+
+
+    /* ---- Paineis: coluna ao lado da imagem ---- */
+
+    .sheet {
+
+        left: auto;
+
+        /* A faixa pode ser a coluna estreita do celular deitado: a medida real
+           vem do shell, para o painel parar sempre à esquerda dela. */
+        right: calc(var(--rail-direita, clamp(166px, 15vw, 196px)) + 14px);
+
+        top: 14px;
+
+        bottom: 14px;
+
+        width: min(520px, calc(100% - var(--rail-direita, clamp(166px, 15vw, 196px)) - 42px));
+
+        max-height: none;
+
+        transform: translate(0, 14px);
+
+        box-shadow: -18px 0 54px -20px rgba(0, 0, 0, 0.34), 0 2px 10px rgba(0, 0, 0, 0.1);
+
+    }
+
+
+
+    .sheet.show { transform: translate(0, 0); }
+
+
+
+}
+
+
+
+/* Numa tela deitada baixa (o celular na mao, com 360 px de altura) a coluna
+   da direita nao caberia inteira: o mostrador do bloco saem de cena e os
+   dois cartoes apertam, para a pagina nunca passar da altura da tela. */
+
+@media (min-aspect-ratio: 1/1) and (max-height: 460px) {
+
+    /* A barra de cima aperta: menos altura, e o palco sofre menos. */
+
+    .topbar { padding: 6px clamp(10px, 2vw, 18px); }
+
+    .topbar h1 { font-size: 17px; }
+
+    .masthead-tools { gap: 6px; }
+
+    .ctl-card { gap: 8px; padding: 8px; }
+
+    .dock { padding: 6px; }
+
+}
+
+@media (min-aspect-ratio: 1/1) and (max-width: 720px) {
+
+    .rail { width: clamp(160px, 42vw, 190px); }
+
+    .ctl-card { padding: 12px 8px; }
+
+    /* O menu encolhe e rola por dentro: a coluna nunca passa da tela. */
+
+    .dock { flex: 1 1 0; }
+
+    .dock-btn .lb { font-size: 9px; }
+
+}
+
+
+
+/* Numa tela deitada muito baixa (celular dobravel aberto, 280 px) as teclas
+   do direcional encolhem um pouco — a posicao e a mesma, so o tamanho muda
+   — para o menu ainda ter espaco na coluna. */
+
+@media (min-aspect-ratio: 1/1) and (max-height: 340px) {
+
+    .dir-pad {
+
+        grid-template-columns: repeat(3, 38px);
+
+        grid-template-rows: repeat(3, 38px);
+
+    }
+
+    .dir-pad .tool-btn { width: 38px; height: 38px; }
+
+    .dir-pad #quadMode { width: 38px; height: 38px; min-width: 38px; min-height: 38px; }
+
+    .dir-pad .tool-btn .ic { width: 16px; height: 16px; }
+
+    .ctl-card { gap: 8px; padding: 8px; }
+
+    .ctl-btn { min-height: 38px; }
+
+}
+
+
+
+/* No celular deitado a coluna da direita aperta, mas nunca menos do que o
+   que o direcional precisa (tres teclas de 44 px): as pilulas ficam so com
+   os icones, e o tamanho do bloco nao cabe. */
+
+
+
+/* ---- Os rotulos dos botoes do controle ----
+   Na tela em paisagem o cartao vive numa coluna estreita: as pilulas ficam
+   so com os icones, e o aria-label leva o texto. */
+
+@media (min-aspect-ratio: 1/1) {
+
+    .ctl-btn { padding: 0; width: 44px; }
+
+    .ctl-btn .lb { display: none; }
+
+}
+
+
+/* ---- Revisao por IA: painel ----
+   Campo de chave, campo de modelo, um botao e a lenda das regioes. O painel
+   mora na secao Revisao, ao lado da revisao local, e nao mexe nela. */
+
+.aiRow {
+
+    display: grid;
+
+    gap: 5px;
+
+    margin-bottom: 12px;
+
+}
+
+
+
+.aiLabel {
+
+    display: flex;
+
+    align-items: baseline;
+
+    justify-content: space-between;
+
+    gap: 10px;
+
+    font: 600 12.5px/1.2 var(--sans);
+
+    color: var(--ink-2);
+
+    letter-spacing: -0.01em;
+
+}
+
+
+
+.aiHint {
+
+    font: 500 11px/1.2 var(--sans);
+
+    color: var(--ink-3);
+
+    text-align: right;
+
+}
+
+
+
+.aiInput {
+
+    width: 100%;
+
+    padding: 9px 11px;
+
+    border: 1px solid var(--line-strong);
+
+    border-radius: 10px;
+
+    background: var(--surface-sunken);
+
+    color: var(--ink);
+
+    font: 500 12.5px/1.3 var(--mono);
+
+    letter-spacing: -0.01em;
+
+}
+
+
+
+.aiInput:focus-visible {
+
+    outline: 2px solid var(--accent);
+
+    outline-offset: 1px;
+
+    border-color: var(--accent);
+
+}
+
+
+
+.aiActions {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    margin-bottom: 12px;
+
+}
+
+
+
+.aiGo {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-height: 44px;
+
+    padding: 0 20px;
+
+    border: 1px solid var(--accent);
+
+    border-radius: 999px;
+
+    background: var(--accent);
+
+    color: #fff;
+
+    font: 600 13px/1 var(--sans);
+
+    letter-spacing: -0.01em;
+
+    cursor: pointer;
+
+    transition: filter 0.16s var(--ease), opacity 0.16s var(--ease);
+
+}
+
+
+
+.aiGo:hover { filter: brightness(1.08); }
+
+.aiGo:disabled { opacity: 0.5; cursor: default; }
+
+.aiGo:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+
+
+.aiToggle {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 9px;
+
+    font: 500 12px/1.2 var(--sans);
+
+    color: var(--ink-2);
+
+    cursor: pointer;
+
+}
+
+
+
+.aiNote {
+
+    margin-bottom: 14px;
+
+    font: 500 11px/1.45 var(--sans);
+
+    color: var(--ink-3);
+
+}
+
+
+
+.aiLegendBox {
+
+    padding: 11px 12px;
+
+    border: 1px solid var(--line);
+
+    border-radius: 12px;
+
+    background: var(--surface-sunken);
+
+    margin-bottom: 12px;
+
+}
+
+
+
+.aiLegendTitle {
+
+    font: 600 11px/1.2 var(--sans);
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.08em;
+
+    color: var(--ink-3);
+
+    margin-bottom: 9px;
+
+}
+
+
+
+.aiLegend {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 6px 12px;
+
+}
+
+
+
+.aiLegendRow {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    font: 500 11.5px/1.2 var(--sans);
+
+    color: var(--ink-2);
+
+    min-width: 0;
+
+}
+
+
+
+.aiSwatch {
+
+    flex: none;
+
+    width: 12px;
+
+    height: 12px;
+
+    border-radius: 3px;
+
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+
+}
+
+
+
+.aiDescription {
+
+    font: 500 13.5px/1.5 var(--sans);
+
+    color: var(--ink);
+
+    padding: 12px;
+
+    border: 1px solid var(--line);
+
+    border-radius: 12px;
+
+    background: var(--surface-sunken);
+
+}
+
+/* ============================================================
+   NOVO DESENHO DE NAVEGAÇÃO (2026-12-01)
+   ============================================================ */
+
+/* ---- O botão Original saiu da tela ----
+   Ele encostava na imagem e roubava espaço dela. A FUNÇÃO continua inteira no
+   código (setShowOriginal, o etado aria-pressed, o ouvinte em shell.js): só o
+   botão não aparece. Quando acharmos onde ele cabe - uma tecla, um gesto, um
+   lugar no painel - é tirar este display:none. */
+.original-float { display: none !important; }
+
+.original-float .ic { width: 17px; height: 17px; }
+
+.original-float:hover { color: var(--ink-2); border-color: var(--accent); }
+
+.original-float[aria-pressed="true"] {
+    color: var(--accent);
+    border-color: #5a3a2e;
+    background: var(--accent-soft);
+}
+
+/* Desktop (a consulta de paisagem): ao LADO da imagem. */
+@media (min-aspect-ratio: 1/1) {
+    .original-float {
+        left: max(0px, calc(var(--img-left, 0%) - 128px));
+        top: var(--img-top, 0%);
+    }
+}
+
+/* Celular (a consulta de retrato): ACIMA da imagem. */
+@media (max-aspect-ratio: 1/1) {
+    .original-float {
+        left: var(--img-left, 0%);
+        top: max(0px, calc(var(--img-top, 0%) - 40px));
+    }
+}
+
+/* ---- O painel cobre a PÁGINA TODA ----
+   A tela é do painel, como sempre foi. O que se desloca é o CONTEÚDO: o corpo
+   do painel reserva a faixa da direita (deitado) ou a de baixo (de pé), para
+   nenhum controlo ficar debaixo do cartão das setas. O fundo do painel continua
+   a cobrir a tela inteira por baixo do cartão. */
+.sheet {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    border-radius: 0;
+    border: 0;
+    z-index: 40;
+}
+
+/* O card precisa de posição para o z-index valer, e de um índice acima do
+   painel (40). Só o card: o menu fica na faixa, a par do painel. */
+.ctl-card {
+    position: relative;
+    z-index: 50;
+}
+
+/* O deslocamento do conteúdo, nos dois sentidos: à direita a largura da faixa
+   (deitado); em baixo a altura da faixa (de pé). O `padding-right` encolhe a
+   linha toda, como sempre fez no desktop. O `margin-bottom` encolhe a ÁREA
+   VISÍVEL do corpo - um `padding-bottom` só afastava o fim do conteúdo, e na
+   posição inicial os controlos do fundo continuavam por baixo do cartão. */
+.sheet-body {
+    padding-right: calc(var(--rail-direita, 0px) + 8px);
+    margin-bottom: var(--rail-baixo, 0px);
+}
+
+/* O fundo deixa de fazer sentido: não há mais "fora" para clicar. */
+.scrim.show { opacity: 0; }
+
+/* ---- O efeito de botão, em todos os botões ----
+   As setas sempre tiveram o acabamento de tecla: uma sombra por baixo que dá
+   altura, e no toque a tecla AFUNDA 2 px e a sombra sai - o dedo sente o
+   clique. Faltava a sombra nos botões do card: sem ela, o translateY não tem o
+   que cancelar e o botão só escorrega. Agora todos têm a mesma física. */
+.dock-btn,
+.ctl-btn,
+.settings-item-btn,
+.sheet-close {
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition: transform 0.1s var(--ease), box-shadow 0.1s var(--ease),
+        color 0.16s var(--ease), border-color 0.16s var(--ease),
+        background-color 0.16s var(--ease);
+}
+
+.dock-btn:active,
+.ctl-btn:active,
+.settings-item-btn:active,
+.sheet-close:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
+.dock-btn:focus-visible,
+.ctl-btn:focus-visible,
+.settings-item-btn:focus-visible,
+.sheet-close:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ---- A abertura: a marca enquanto o modelo carrega ---- */
+.splash {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    transition: opacity 0.45s var(--ease);
+}
+
+.splash.saiu { opacity: 0; pointer-events: none; }
+
+.splash {
+    display: grid;
+}
+
+.splash-lockup {
+    grid-area: 1 / 1;
+    text-align: center;
+}
+
+.splash-mark {
+    /* O "H" italico da Squarish comeca a direita da caixa: o recuo centra a
+       TINTA, nao a caixa - que e o que se ve. */
+    text-indent: -0.1em;
+    font: 600 clamp(34px, 7vw, 62px)/1 var(--sans);
+    letter-spacing: -0.03em;
+    color: var(--ink);
+}
+
+.splash-accent { color: var(--accent); }
+
+/* O slogan da abertura: a mesma família da marca, um degrau abaixo dela.
+   Vive só aqui — o header do app e o welcome não o têm. */
+.splash-tagline {
+    display: block;
+    margin-top: 2px;
+    /* O mesmo recuo da marca, no tamanho do slogan: o "E" tem o seu proprio
+       bearing. Assim a tinta dos dois comeca no mesmo x. */
+    text-indent: -0.14em;
+    font-family: "Squarish Sans CT SC", var(--sans);
+    font-size: clamp(14px, 2vw, 18px);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+}
+
+/* O estado da abertura: "CARREGANDO" enquanto os pesos do modelo descem.
+   Pulsa devagar - o olho vê que a app está viva, e não parada. */
+.splash-status {
+    display: block;
+    margin-top: 18px;
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    animation: splash-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes splash-pulse {
+    50% { opacity: 0.35; }
+}
+
+/* Quem pede menos movimento não vê a marca desaparecendo devagar - nem o
+   estado a pulsar. */
+@media (prefers-reduced-motion: reduce) {
+    .splash { transition: none; }
+    .splash-status { animation: none; }
+}
+
+/* ---- A borda externa dos cards fica invisível ----
+   O card se define pelo degrau de superfície (superfície mais clara que o
+   fundo), não por uma linha em volta. A borda continua ocupando o seu 1 px -
+   um estado (foco, ativo) pode acendê-la sem deslocar nada.
+   Os três: o cartão dos controlos, o cartão do menu e os painéis. */
+.ctl-card,
+.dock,
+.sheet { border-color: transparent; }
+
+/* ---- O interruptor de cada painel sai de cena ----
+   A função agora se liga e desliga pelo botão do menu, então o switch do
+   painel só repetiria o mesmo estado em outro lugar. Ele continua existindo
+   (é onde o estado mora), mas não aparece - INTEIRO: esconder só o input
+   deixava o desenho (a trilha e o botãozinho) na tela, que é o que se via
+   no cabeçalho dos painéis. */
+.switch-funcao { display: none !important; }
+.master:has(> .switch-funcao) { display: none !important; }
+.switch-funcao + .switch-track { display: none !important; }
+
+/* ---- O menu: interruptores em vez de abas ----
+   Ligado e desligado precisam ser distinguíveis sem depender de cor: o botão
+   acende (fundo + contorno no acento) e o ícone fica cheio. */
+.dock-btn[role="switch"] { position: relative; }
+
+/* ---- A borda dos botões do menu, no mesmo estilo das setas ----
+   Mesmo contorno, mesmo fundo, mesma sombra, mesmo raio: o menu e o controle
+   remoto passam a ser a mesma família de objetos. */
+.dock-btn {
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition: transform 0.1s var(--ease), box-shadow 0.1s var(--ease),
+        color 0.16s var(--ease), border-color 0.16s var(--ease);
+}
+
+.dock-btn[role="switch"].is-on {
+    color: var(--accent);
+    border-color: #5a3a2e;
+    background: var(--accent-soft);
+}
+
+/* O rotulo do interruptor ligado: --accent-strong, nao --accent. No tema
+   claro, #b8452c sobre #f6e7e1 da 4,44:1 - abaixo dos 4,5 exigidos para
+   texto, e com o claro como padrao isso bate em todo o visitante. O icone
+   fica na cor de sempre (--accent, que nao e texto); so o texto escurece. */
+.dock-btn[role="switch"].is-on .lb { color: var(--accent-strong); }
+
+.dock-btn[role="switch"].is-on .ic { stroke-width: 2; }
+
+/* O botão de Configurações não é interruptor: é o único que abre painel. */
+.dock-settings { color: var(--ink-2); }
+
+/* ---- A lista de seções das configurações ---- */
+.settings-list {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+}
+
+.settings-item { border-radius: var(--radius-md); }
+
+.settings-item-btn {
+    width: 100%;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--ink-2);
+    font: 500 13.5px/1 var(--sans);
+    text-align: left;
+    cursor: pointer;
+    transition: color 0.16s var(--ease), border-color 0.16s var(--ease),
+        background-color 0.16s var(--ease);
+}
+
+.settings-item-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+
+/* A linha selecionada pelas setas: contorno no acento, não só cor. */
+.settings-item.is-selected .settings-item-btn {
+    color: var(--ink);
+    border-color: #5a3a2e;
+    background: var(--accent-soft);
+}
+
+.settings-item.is-selected .settings-item-btn::after {
+    content: "▸";
+    margin-left: auto;
+    color: var(--accent-strong);
+}
+
+/* ---- O botão do meio vira OK quando as configurações estão abertas ---- */
+#quadMode.is-ok {
+    color: var(--accent);
+    border-color: #5a3a2e;
+    background: var(--accent-soft);
+}
+
+/* =====================================================================
+   ---- Os ajustes finais ----
+   Tudo nesta secao vale por ser a ultima: as camadas anteriores do
+   ficheiro ficam para tras. Cada bloco explica o porque de uma escolha.
+   ===================================================================== */
+
+/* ---- O espaçamento das setas ----
+   As quatro setas estao em volta do botao central (Quadrantes). Ate aqui
+   colavam nele: 3 px de respiro entre a seta e o botao do meio, contra os
+   10 px que separam o botao Imagem do botao Voltar, duas teclas que sao
+   irmas. Agora o respiro e o mesmo: o gap da grade passa a 10 px. Como as
+   setas nunca ficam lado a lado - elas so tocam o botao do meio - o gap da
+   grade e exatamente o espacamento entre a seta e o Quadrantes. */
+.dir-pad {
+    gap: 10px;
+}
+
+/* ---- O tutorial ilustrado ----
+   Tres desenhos, tres frases. O desenho explica o gesto para quem enxerga;
+   a frase e o que o leitor de tela le. Nenhum dos dois depende do outro. */
+.howto {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+    max-width: 560px;
+}
+
+.howto-step {
+    display: grid;
+    grid-template-columns: 84px 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+}
+
+.howto-art {
+    display: block;
+    color: var(--ink-3);
+}
+
+.howto-art svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* A parte que o utilizador tem de tocar: acesa, na cor do tema. */
+.howto-hot { stroke: var(--accent); }
+.howto-hot-fill { stroke: var(--accent); fill: none; }
+
+.howto-txt {
+    font: 400 12.5px/1.45 var(--sans);
+    color: var(--ink-2);
+}
+
+.howto-txt b { color: var(--ink); font-weight: 600; }
+
+/* O icone do botao do tutorial na barra do topo. */
+.stage-help .ic {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Num ecrã estreito o desenho vai para cima da frase: na horizontal o texto
+   ficava com duas palavras por linha. */
+@media (max-width: 560px) {
+    .howto-step { grid-template-columns: 1fr; }
+    .howto-art { max-width: 84px; }
+}
+
+/* ---- O manual rapido ----
+   O conteudo do assunto: o resumo no topo (o que a funcao faz e para que
+   serve), o passo a passo a seguir. O botao a apertar vai a negrito e tem um
+   numero; a explicacao e o texto normal. */
+.help-resumo {
+    font-size: 13px;
+    color: var(--ink);
+}
+
+.help-subtitulo {
+    margin: 14px 0 8px;
+    font: 600 11px/1 var(--sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.help-passos {
+    list-style: none;
+    counter-reset: passo;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+    max-width: 560px;
+}
+
+.help-passo {
+    counter-increment: passo;
+    position: relative;
+    padding: 9px 10px 9px 34px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    font: 400 12.5px/1.45 var(--sans);
+    color: var(--ink-2);
+}
+
+/* O numero do passo: onde se toca e o que se faz, em ordem. */
+.help-passo::before {
+    content: counter(passo);
+    position: absolute;
+    left: 10px;
+    top: 9px;
+    width: 17px;
+    height: 17px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font: 600 10.5px/1 var(--sans);
+}
+
+.help-passo b { color: var(--ink); font-weight: 600; }
+
+.help-nota { font-size: 12.5px; }
+
+/* ---- A camera ----
+   O elemento que traz o video fica na pagina mas fora da vista: o palco e
+   pintado com os quadros dele, e nao o video. Fica no documento porque alguns
+   navegadores recusam tocar um video que nao esteja la. */
+.camera-feed {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* A etiqueta LIVE: o ponto vermelho avisa que a camera esta aberta, mesmo
+   para quem nao ve o video. */
+.note-badge.is-live {
+    border-left-color: #e5484d;
+}
+
+.note-badge.is-live::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 5px;
+    border-radius: 50%;
+    background: #e5484d;
+    vertical-align: middle;
+}
+
+/* A camera simulada: a mesma etiqueta, mas em amarelo e a dizer SIM. O
+   desenho e uma cena inventada - quem nao ve o ecra tem de saber que o que
+   entra nao e a sala. */
+.note-badge.is-live.is-sim {
+    border-left-color: #e2a03f;
+}
+
+.note-badge.is-live.is-sim::before {
+    background: #e2a03f;
+}
+
+/* ---- O interruptor "Mostrar mascara" ----
+   As regras que escondem o checkbox e acendem o trilho so valem para .switch
+   e .master. O .aiToggle do painel da IA Externa e um label com o seu proprio
+   desenho: sem estas regras, o quadrado do checkbox aparecia ao lado do
+   trilho e o trilho nunca ficava aceso. Aqui e o mesmo interruptor do
+   resto do app, com o input escondido e o trilho a acender. */
+.aiToggle input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.aiToggle input:checked + .switch-track {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.aiToggle input:checked + .switch-track .switch-knob {
+    background: #ffffff;
+    transform: translateX(16px);
+}
+
+.aiToggle input:focus-visible + .switch-track {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ---- A marca: "Hand" na cor do tema, "Sight" no acento do tema ----
+   A cor da palavra "Hand" e a do tema (--ink): clara no escuro, escura no
+   claro. Assim ela acompanha o resto do texto do cabecalho, que e o que uma
+   marca deve fazer.
+
+   O contorno preto que houve por cima da letra branca saiu: nao ficou bom, e
+   a marca volta a ser o que era - sem -webkit-text-stroke, sem text-shadow,
+   sem peso extra.
+
+   O "Sight" ficou muito tempo com o MESMO laranja fixo (#e2704f) nos dois
+   temas, para a assinatura nao depender do tema. Mas a marca passou a viver
+   na barra do topo a 19-26 px - corpo de texto normal, nao letra grande - e
+   esse laranja da 3,2:1 sobre o branco do tema claro, abaixo dos 4,5:1
+   exigidos. O acento volta a ser var(--accent), que no claro e #b8452c
+   (5,4:1) e no escuro continua #e2704f: a assinatura muda um pouco de tom no
+   claro, e a marca passa a ser legivel ao tamanho em que ela existe. */
+.wm-accent {
+    color: var(--accent);
+}
+
+/* ---- O ar entre o menu e o card das setas ----
+   Os dois cartoes partilham a mesma faixa com 10 px de intervalo. Para quem
+   nao ve a tela, 10 px entre um botao de configuracao e uma seta e pouco: um
+   toque a mais ou a menos muda de funcao. O intervalo sobe para 18 px - o
+   bastante para separar as duas colunas de botoes sem as afastar na leitura.
+   Em paisagem o .rail vira coluna e este gap passa a ser o ar vertical entre
+   os dois cartoes, onde 18 px tambem e melhor que 10. */
+.rail {
+    gap: 18px;
+}
+
+/* ---- O card das setas fica POR CIMA dos paineis ----
+   O painel cobre a pagina toda (z-index 40) e o card dos controlos fica por
+   cima (50). Isto e deliberado, e agora e tambem o que faz a LISTA funcionar:
+   quem navega uma lista - a das Configuracoes ou a da Ajuda - precisa de ver
+   as setas enquanto a explicacao esta aberta. Um painel que as cobrisse
+   deixaria o utilizador sem saber para onde esta a ir.
+
+   A lista da Ajuda e a das Configuracoes usam a mesma classe: o desenho, o
+   recuo do conteudo e a navegacao sao os mesmos, de proposito. */
+.sheet-help .sheet-note {
+    margin-bottom: 4px;
+}
+
+/* ---- As ilustracoes do tutorial: os icones REAIS do app ----
+   Cada passo mostra o proprio controlo a usar - o botao Imagem, a area de
+   soltar, a grade dos Quadrantes - desenhado com as MESMAS formas do app (as
+   do index.html, escaladas por um <g transform>), para quem ve reconhecer o
+   botao na tela no momento em que o le. Nada aqui e inventado: o traco, o
+  umbo, a grade sao os de verdade.
+
+   Os rotulos sao TEXTO de verdade, nao barras: passam pela mesma passagem de
+   traducao que o resto, por isso dizem "Imagem" em portugues e "Imagen" em
+   espanhol sem mais nada. */
+.howto-label {
+    fill: var(--accent);
+    stroke: none;
+    font-family: var(--sans);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* A arte passa a ser a protagonista: as miniaturas precisam de ar para o
+   rotulo caber. A frase ao lado mantem o resto da largura. */
+.howto-step {
+    grid-template-columns: 110px 1fr;
+}
+
+@media (max-width: 560px) {
+    .howto-art { max-width: 110px; }
+}
+
+
+
+/* ---- O processamento ao vivo agora mora na SETA ESQUERDA ----
+   Havia aqui um botao flutuante proprio, ao lado do palco. Saiu: com a
+   camera aberta nao ha quadrantes, e a seta esquerda - que nesse estado
+   nao move bloco nenhum - passou a ser o botao do processamento ao vivo.
+   Um botao a menos no ecra, e o controle continua a ser um so: quem olha
+   para o cruze ve, pela esquerda, se o palco esta a ser processado.
+   O estado visual dessa seta (acionada ou nao) sai do proprio .dir, e o
+   nome que ela ganhou vem de shell.js: etiquetaSeta(). */
+
+
+/* ---- A seta ESQUERDA, quando ela e o processamento ao vivo ----
+   Com a camera aberta a seta esquerda nao move bloco nenhum: liga o
+   filtro e a segmentacao a cada quadro. Accionada, ela fica no laranja,
+   como o botao dos quadrantes quando esta ligado - o mesmo vocabulario
+   visual, para quem olha perceber que a funcao daquele lado esta a correr. */
+.dir-pad #dirLeft[aria-pressed="true"] {
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+    border-color: var(--accent);
+}
+
+.dir-pad #dirLeft[aria-pressed="true"]:hover { color: var(--accent-strong); border-color: var(--accent); }
+
+
+
+
+/* ---- A bolinha da máscara ----
+   Diagnóstico do acompanhamento: vermelha quando uma máscara NOVA é pedida,
+   verde quando a máscara se desloca sozinha. Os dois parecem movimento no
+   ecrã, e sem esta bolinha não há maneira de os distinguir. */
+.mask-dot {
+    position: absolute;
+    z-index: 4;
+    right: 10px;
+    bottom: 52px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--ink-3);
+    opacity: 0;
+    transition: opacity 0.12s var(--ease), background-color 0.12s var(--ease);
+    pointer-events: none;
+}
+
+.mask-dot.is-novo {
+    background: #d4623f;
+    opacity: 1;
+}
+
+.mask-dot.is-deslocou {
+    background: #6f9e57;
+    opacity: 1;
+}
+
+/* ---- A bolinha da máscara ---- */
+/* Diagnóstico do acompanhamento: vermelha quando uma máscara NOVA é pedida,
+   verde quando a máscara se deslocou sozinha. Fica ao centro do topo da
+   imagem, que é o único sítio onde não há nenhum indicador — o canto de
+   cima à esquerda tem o AO VIVO, o de cima à direita a cor, e o de baixo à
+   direita a classe. */
+.mask-dot {
+    position: absolute;
+    z-index: 4;
+    left: calc(var(--img-left, 0%) + var(--img-width, 100%) / 2);
+    top: calc(var(--img-top, 0%) + 8px);
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    border-radius: 50%;
+    background: var(--ink-3);
+    opacity: 0;
+    transition: opacity 0.12s var(--ease), background-color 0.12s var(--ease);
+    pointer-events: none;
+}
+
+.mask-dot.is-novo {
+    background: #d4623f;
+    opacity: 1;
+}
+
+.mask-dot.is-deslocou {
+    background: #6f9e57;
+    opacity: 1;
+}
+
+/* ---- O idioma: um botão na barra, um card grande ao lado ----
+   O botão da barra do topo continua a ser o mesmo quadradinho de 34 px que
+   mostra o código do idioma em uso (EN/PT/ES). O que ele abre é um CARD
+   grande, do mesmo formato do "?" e das Configurações: uma folha com
+   título, nota e lista - e as setas do palco andam na lista, com o OK a
+   confirmar a escolha e o Voltar a fechar.
+
+   O menu suspenso que vivia colado ao botão foi-se: as suas regras
+   desapareceram todas, e o que ficou é o botão, que não se estica mais. */
+.sheet-lang .sheet-note {
+    margin-bottom: 4px;
+}
+
+/* Os nomes dos idiomas são nomes de idiomas: maiores que o resto da lista,
+   para se ler de relance, e sempre no seu próprio alfabeto. */
+.sheet-lang .settings-item-btn {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* =====================================================================
+   2026-12-12 — o aviso da câmera deixou de ser um cartão.
+   O motivo da falha é escrito no estado e some sozinho depois de alguns
+   segundos: uma janela com um X a aparecer do nada não ajuda quem não vê a
+   tela, e atrapalha quem está a ler.
+   ===================================================================== */
+
+/* =====================================================================
+   2026-12-06 — welcome: três páginas, com a barra do topo do app.
+   O diálogo é nativo e vive fora do #frame; o app fica inerte enquanto
+   está aberto. Fechado, não ocupa a tela: a regra :not([open]) devolve
+   o display none que o flex da folha estava a anular.
+   ===================================================================== */
+
+.welcome {
+    --welcome-pad: max(16px, calc(50% - 320px));
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--paper);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    overscroll-behavior: contain;
+}
+
+.welcome:not([open]) { display: none; }
+
+.welcome::backdrop { background: var(--paper); }
+
+/* ---- A barra do topo: a do app, sem tirar nem pôr ----
+   O welcome usa a `.topbar` da app, com as mesmas classes e as mesmas
+   medidas: marca à esquerda, idioma, tema e Ajuda à direita. Nada aqui tem
+   regra própria - o que a barra fosse a mais ou a menos, seria diferente da
+   app, e é exactamente isso que não se quer. */
+.welcome-top {
+    flex: 0 0 auto;
+}
+
+/* A barra da app respira o entalhe de cima: dentro do welcome ela é a
+   primeira coisa da tela, e o padding de 10 px da `.topbar` não lhe chega. */
+.welcome .topbar {
+    padding-top: calc(10px + env(safe-area-inset-top, 0px));
+}
+
+/* O progresso mora na parte de baixo do diálogo, por cima do rodapé: onde
+   está o caminho que se segue. A barra ocupa a largura toda e o passo fica
+   centrado por baixo dela - antes o passo roubava-lhe 45 px na esquerda e a
+   barra começava torta. Sem linha por cima: a faixa é ar, não régua. */
+.welcome-progress-row {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 7px var(--welcome-pad) 5px;
+}
+
+.welcome-step {
+    align-self: center;
+    color: var(--ink-3);
+    font: 600 11px/1 var(--mono);
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.welcome-progress {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+}
+
+.welcome-seg {
+    height: 3px;
+    border-radius: 999px;
+    background: var(--line-strong);
+    transition: background-color 0.2s var(--ease);
+}
+
+.welcome-seg.is-active { background: var(--accent); }
+
+/* ---- Os cards do idioma e da Ajuda, dentro do diálogo do welcome ----
+   As classes sao as mesmas do card da barra do topo (.sheet, .settings-list),
+   por isso o desenho e o mesmo: uma folha de tela inteira, com titulo, nota e
+   a lista de idiomas. Duas diferencas de comportamento, e ambas de proposito:
+
+   1. a visibilidade nao depende de .show. O card nao e um painel do app: se
+      levasse a classe .show, o shell.js contaria um painel aberto e o Voltar
+      da aplicacao mudaria de nome por causa de um card que ele nao ve.
+   2. o corpo nao reserva a faixa dos controlos (--rail-direita): dentro do
+      welcome nao ha faixa nenhuma, e o recorte comecaria antes da borda. */
+.welcome .welcome-sheet {
+    /* A folha do app flutua sobre a imagem: tem 14 px de margem, um tecto de
+       64dvh e entra com um translate de 14 px. Dentra do welcome nada disso
+       serve - o dialogo ja e a tela inteira, e aquelas medidas deixavam o card
+       14 px abaixo do topo e 14 px acima do fundo, com o titulo colado na
+       borda. Aqui a folha enche o dialogo, sem margem e sem deslocamento. */
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.welcome .welcome-sheet[hidden] { display: none; }
+
+/* O titulo respeita o entalhe: a linha de cima do welcome ja o faz. */
+.welcome .welcome-sheet .sheet-head {
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    padding-left: calc(14px + env(safe-area-inset-left, 0px));
+    padding-right: calc(14px + env(safe-area-inset-right, 0px));
+}
+
+/* Dentro do welcome não há faixa: nenhuma folha reserva o espaço do cartão.
+   Fora dele, o corpo do painel afasta-se da faixa; aqui o deslocamento seria
+   um vazio sem nada por baixo. */
+.welcome .sheet-body {
+    padding-right: 14px;
+    margin-bottom: 0;
+}
+
+.welcome .welcome-sheet .sheet-body {
+    padding-right: 18px;
+    padding-bottom: 18px;
+}
+
+/* A lista do card: alvos de 44 px, como no card da barra do topo. */
+.welcome .welcome-sheet .settings-item-btn {
+    min-height: 44px;
+}
+
+/* ---- O corpo: cada página rola por dentro; o rodapé não sai ---- */
+
+.welcome-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.welcome-page {
+    width: 100%;
+    max-width: 680px;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.welcome-page[hidden] { display: none; }
+
+.welcome-page-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    /* O mesmo bloco de conteúdo do cabeçalho: 640 px no máximo, centrado,
+       com 16 px de margem mínima. Assim o título, a lista e o progresso
+       começam no mesmo x em qualquer largura. */
+    padding: 16px max(16px, calc((100% - 640px) / 2)) 28px;
+}
+
+/* A região que rola recebe um tabindex quando rola de facto (welcome.js), e
+   o contorno de foco tem de ser visível: sem ele, quem chegou ali pelo
+   teclado não vê onde está. */
+.welcome-page-scroll:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+/* As páginas curtas ficam centradas na altura; quando o conteúdo é maior do
+   que a janela, as margens automáticas valem zero e a página rola do topo. */
+.welcome-page--intro .welcome-page-scroll,
+.welcome-page--steps .welcome-page-scroll {
+    display: flex;
+    flex-direction: column;
+}
+
+/* O herói da página 1 encosta no topo: a primeira coisa depois do progresso
+   é o título de boas-vindas. */
+.welcome-page--intro .welcome-hero { margin-block: 0; }
+
+.welcome-page--steps .welcome-title { margin-top: auto; }
+
+.welcome-page--steps .welcome-help-hint { margin-bottom: auto; }
+
+/* ---- Página 1: boas-vindas ---- */
+
+/* A coluna do conteúdo alinha com o cabeçalho e com o progresso: sem uma
+   max-width centrada, a marca do topo, o passo, o título e a lista começam
+   todos no mesmo x. O limite de leitura fica na mensagem, não na coluna. */
+.welcome-hero {
+    width: 100%;
+    padding-top: 0;
+}
+
+/* O título de boas-vindas e a frase que diz o que a app faz. A mensagem
+   admite duas linhas em 320 px: por isso diz o essencial e deixa as quatro
+   funções abaixo para o detalhe. O corpo é o mesmo da página 2 (14,5 px,
+   entrelinha 1,5): as duas páginas do onboarding leem-se à mesma escala. */
+.welcome-intro {
+    margin-top: 6px;
+    max-width: 46ch;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+}
+
+/* A página 1 tem de caber inteira: o ar do fundo é o mesmo da página 3. */
+.welcome-page--intro .welcome-page-scroll {
+    padding-top: 12px;
+    padding-bottom: 16px;
+}
+
+.welcome-page--intro .welcome-feature { padding: 9px 0; }
+
+/* O resumo das funções: uma lista de linhas, sem cartões a mais. Sem
+   divisórias: o ícone e o título já marcam onde cada linha começa, e as
+   linhas ficam a respirar sem uma régua entre elas. */
+.welcome-features {
+    list-style: none;
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: 1fr;
+}
+
+.welcome-feature {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 10px;
+    align-items: start;
+    padding: 10px 0;
+}
+
+.welcome-feature .ic {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.welcome-feature div { min-width: 0; }
+
+.welcome-feature b {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ink);
+}
+
+.welcome-feature span {
+    display: block;
+    margin-top: 2px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+}
+
+/* As funções ficam em lista em TODOS os tamanhos. Em duas colunas a leitura
+   passava a ser em zigue-zague no desktop - e a ordem das funções deixava de
+   ser a ordem em que se lê. A lista é a mesma no telemóvel e no desktop, e é
+   assim que se percorre com as setas também. */
+
+/* A lista da página 1 SEM ícones. Os quatro ícones davam à página a cara de
+   um aplicativo de IA genérico: o que a app é está no texto, com o que a
+   pessoa ganha. A coluna do ícone desaparece; o resto da folha fica igual. */
+.welcome-features--sem-icone .welcome-feature {
+    grid-template-columns: 1fr;
+    gap: 0;
+}
+
+/* Onde está o manual: a nota no fundo da página 1. É a única coisa que a
+   pessoa tem de saber para o resto: o ? do canto superior direito tem o
+   guia rápido de todas as funções. Usa o corpo da nota da página 2. */
+.welcome-manual {
+    margin-top: 16px;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    font: 400 13px/1.45 var(--sans);
+    color: var(--ink-2);
+}
+
+.welcome-manual b {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--ink);
+    font-weight: 600;
+}
+
+/* Numa janela baixa a página 1 aperta: as quatro funções ficam mais perto
+   umas das outras e o aviso do manual encolhe. Continua a rolar (a região é
+   rolável e o leitor de tela sabe), mas cabe mais. */
+@media (max-height: 640px) {
+    .welcome-page--intro .welcome-feature { padding: 5px 0; }
+    .welcome-manual {
+        margin-top: 10px;
+        padding: 8px 10px;
+    }
+}
+
+/* ---- Página 2: segurança, privacidade e aceite ---- */
+
+.welcome-page--terms .welcome-page-scroll { padding-bottom: 16px; }
+
+.welcome-title {
+    font-size: 23px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+
+/* O foco programático vai para o título para o leitor de tela anunciar a
+   página nova; o anel visível ali só emoldoura o texto sem servir a ninguém. */
+.welcome [tabindex="-1"]:focus { outline: none; }
+
+.welcome-terms-intro {
+    margin-top: 8px;
+    max-width: 48ch;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+}
+
+.welcome-terms-section { margin-top: 22px; }
+
+.welcome-terms-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--accent);
+    font: 600 11px/1 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.welcome-terms-section h3::after {
+    content: "";
+    flex: 1 1 auto;
+    height: 1px;
+    background: var(--line);
+}
+
+.welcome-list {
+    margin-top: 9px;
+    padding-left: 19px;
+    display: grid;
+    gap: 8px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+}
+
+.welcome-list li::marker { color: var(--accent); }
+
+.welcome-terms-note {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink-3);
+}
+
+/* O aceite: sempre à vista no fundo da página, por cima do aviso que rola. */
+.welcome-accept-bar {
+    flex: 0 0 auto;
+    padding: 10px 16px;
+    border-top: 1px solid var(--line);
+    background: var(--surface-sunken);
+}
+
+.welcome-accept {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--paper);
+    cursor: pointer;
+}
+
+.welcome-accept input {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.welcome-accept span {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink);
+}
+
+.welcome-accept input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ---- Página 3: primeiros passos ---- */
+
+.welcome-page--steps .welcome-lede { max-width: none; }
+
+.welcome-howto {
+    max-width: none;
+    margin-top: 16px;
+    gap: 10px;
+}
+
+.welcome-howto .howto-step {
+    grid-template-columns: 96px 1fr;
+    gap: 12px;
+    padding: 12px;
+    background: var(--surface-sunken);
+}
+
+.welcome-howto .howto-art { max-width: 96px; }
+
+.welcome-howto .howto-txt {
+    min-width: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+}
+
+.welcome-help-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 18px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink-3);
+}
+
+.welcome-help-key {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--accent);
+    font: 700 12px/1 var(--mono);
+}
+
+/* ---- O rodapé: Voltar e o botão principal ---- */
+
+.welcome-footer {
+    flex: 0 0 auto;
+    padding: 10px var(--welcome-pad) calc(10px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+}
+
+.welcome-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.welcome-back {
+    min-height: 48px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--ink-2);
+    font: 600 14px/1 var(--sans);
+    cursor: pointer;
+}
+
+.welcome-back:hover {
+    color: var(--ink);
+    background: var(--surface-sunken);
+}
+
+.welcome-next {
+    margin-left: auto;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: var(--accent);
+    color: var(--paper);
+    font: 600 14px/1 var(--sans);
+    cursor: pointer;
+    transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+
+.welcome-next:hover { background: var(--accent-strong); }
+
+.welcome-back:focus-visible,
+.welcome-next:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.welcome-next:disabled {
+    background: var(--surface-sunken);
+    border-color: var(--line-strong);
+    color: var(--ink-3);
+    cursor: default;
+}
+
+/* A entrada da página, curta e na direção da leitura. */
+@media (prefers-reduced-motion: no-preference) {
+    .welcome-page:not([hidden]) .welcome-page-scroll {
+        animation: welcome-in 0.22s var(--ease);
+    }
+}
+
+@keyframes welcome-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Quem pede menos movimento não vê mudanças animadas. */
+@media (prefers-reduced-motion: reduce) {
+    .welcome,
+    .welcome-back,
+    .welcome-next,
+    .welcome-seg {
+        transition: none;
+    }
+}
+
+/* Em 320 px o rodapé ainda tem de caber com "Enter HandSight". */
+@media (max-width: 360px) {
+    .welcome-back { padding: 0 10px; }
+    .welcome-next { padding: 0 16px; }
+    .welcome-howto .howto-step {
+        grid-template-columns: 72px 1fr;
+        gap: 10px;
+        padding: 10px;
+    }
+    .welcome-howto .howto-art { max-width: 72px; }
+    .welcome-howto .howto-txt { font-size: 13px; }
+}
+
+/* =====================================================================
+   2026-12-06 — acessibilidade: alvos de 44 px sem mudar o desenho.
+   O controle visível continua pequeno onde isso preserva o layout; a área
+   de toque cresce com um pseudo-elemento transparente.
+   ===================================================================== */
+
+.lang-toggle,
+.theme-toggle,
+.stage-help,
+.sheet-close,
+.sheet .help,
+.dir-pad .tool-btn {
+    position: relative;
+}
+
+/* A área de toque: 44×44 centrada no controle visível. Os vizinhos ficam a
+   10 px de distância, e 44 px destes controles não encostam uns nos outros. */
+.lang-toggle::before,
+.theme-toggle::before,
+.stage-help::before,
+.sheet-close::before,
+.sheet .help::before,
+.dir-pad .tool-btn::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+    border-radius: 10px;
+}
+
+/* Ícones um pouco maiores: continua a caber no controle pequeno. */
+.theme-toggle svg { width: 18px; height: 18px; }
+
+.stage-help { font-size: 16px; }
+
+.tool-btn .ic,
+.dir-pad .tool-btn .ic { width: 19px; height: 19px; }
+
+.sheet-close { font-size: 15px; }
+
+.sheet .help { font-size: 13px; }
+
+/* Os campos e selects passam a ter 44 px visíveis — não há desenho compacto
+   a preservar dentro de um painel que rola. */
+.aiInput,
+input[type="text"],
+input[type="password"],
+input[type="url"],
+select {
+    min-height: 44px;
+}
+
+/* Os sliders ganham 44 px de área de toque sem engrossar a linha. */
+input[type="range"] {
+    height: 44px;
+    margin: 0;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    margin-top: 0;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+    margin-top: -6px;
+}
+
+input[type="range"]::-moz-range-track { height: 4px; }
+
+input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+}
+
+/* Contraste: o texto do acento no botão da IA passa a usar o papel do tema,
+   que dá 5,35:1 no claro e 5,55:1 no escuro. */
+.aiGo {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--paper);
+}
+
+/* Cada linha de interruptor passa a ter 44 px de altura mínima. */
+.switch,
+.aiToggle {
+    min-height: 44px;
+}
+
+/* A legenda da segmentação roleia: focá-la dá a quem usa teclado o mesmo
+   acesso de quem usa o rato. */
+.segLegend:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* O painel da IA: a mensagem visível de erro e o botão de limpar a chave. */
+.aiStatus {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line-strong);
+    background: var(--surface-sunken);
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.aiStatus[hidden] { display: none; }
+
+.aiStatus.is-erro {
+    border-color: var(--accent);
+    color: var(--ink);
+}
+
+.aiStatus.is-ok {
+    border-color: var(--line-strong);
+    color: var(--ink-2);
+}
+
+.aiClear {
+    margin-top: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-sunken);
+    color: var(--ink);
+    font: 600 13px/1 var(--sans);
+    cursor: pointer;
+}
+
+.aiClear:hover { color: var(--accent); border-color: var(--accent); }
+
+.aiClear:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* O campo avançado é um JSON: mono, algumas linhas, rola sozinho. */
+.aiExtra {
+    min-height: 88px;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.45;
+    resize: vertical;
+}
+
+/* =====================================================================
+   2026-12-06 — HANDSIGHT em caixa alta.
+   A marca do topo e a do onboarding são a MESMA: caixa alta, itálico e sem
+   espaço entre as letras. O texto continua "HandSight" no HTML; o que muda
+   é a forma, não o nome que o leitor de tela anuncia. No onboarding a marca
+   é a mesma `.wordmark` da barra do topo, só que dentro do diálogo.
+   ===================================================================== */
+
+.wordmark {
+    text-transform: uppercase;
+    font-style: italic;
+    letter-spacing: -0.04em;
+}
+
+/* A abertura é a MESMA marca do topo e do onboarding: HANDSIGHT, itálico e
+   sem espaço. O encolher do `letter-spacing` e o encosto da segunda metade
+   são o que tiram o ar entre HAND e SIGHT. */
+.splash-mark {
+    text-transform: uppercase;
+    font-style: italic;
+    letter-spacing: -0.03em;
+}
+
+.splash-mark .splash-accent {
+    margin-left: -0.01em;
+}
+
+
+/* =====================================================================
+   2026-12-06 - a marca em Squarish Sans CT SC.
+   A marca do topo, do onboarding e da abertura sao a MESMA palavra em
+   caixa alta. A fonte e a Squarish Sans CT SC, um clone livre (SIL OFL,
+   Tim Larson, 2010) da Bank Gothic: as capitais quadradas, fora de
+   tamanho cheio, que sao o desenho daquela familia. Foi escolhida no
+   lugar da Bank Gothic MD BT porque essa ultima e Bitstream, comercial,
+   e nao pode ser hospedada aqui sem licenca paga.
+
+   So a MARCA usa esta fonte: o resto do texto continua na Inter Tight.
+   A licenca (OFL 1.1) e o aviso de copyright vao em src/fonts/OFL.txt,
+   como a OFL pede para fonte distribuida.
+
+   O arquivo e um TTF de 41 KB, servido so quando a marca aparece.
+   ===================================================================== */
+
+@font-face {
+    font-family: "Squarish Sans CT SC";
+    src: url("fonts/Squarish Sans CT Regular SC.ttf");
+    font-weight: 400;
+    /* A marca e inclinada por decisao de estilo, mas o arquivo e romano: se
+       este @font-face declarasse italico, o navegador acreditaria que a fonte
+       ja vem inclinada e nao inclinaria nada - a marca ficaria de pe. com
+       `normal` aqui, o `font-style: italic` das regras da marca faz o
+       navegador inclinar as letras (inclinacao sintetica). Foi assim que
+       ficou, por escolha: de pe ou inclinada, a palavra e a mesma. */
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ---- Os tipos de letra do interface, servidos daqui ----
+   O Inter Tight e o JetBrains Mono vinham do Google Fonts: a app fazia um
+   pedido ao Google a cada arranque, levando o IP e o User-Agent de quem a
+   abre - e a promessa de que "nada mais sai deste navegador" ficava falsa.
+   As duas sao de licenca livre (SIL OFL) e estao agora dentro do projecto,
+   servidas pelo proprio servidor da app: nada sai, e a app abre sem rede.
+
+   Os ficheiros sao variaveis (um so para todos os pesos), por isso o peso e
+   declarado como intervalo. O `unicode-range` e o mesmo que o Google usava:
+   cada browser so pede o ficheiro de que precisa. */
+@font-face {
+    font-family: "Inter Tight";
+    src: url("fonts/InterTight-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Inter Tight";
+    src: url("fonts/InterTight-latin-ext.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("fonts/JetBrainsMono-latin.woff2") format("woff2");
+    font-weight: 100 800;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("fonts/JetBrainsMono-latin-ext.woff2") format("woff2");
+    font-weight: 100 800;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+.wordmark,
+.splash-mark {
+    font-family: "Squarish Sans CT SC", var(--sans);
+}
+
+/* ---- Celular: a folha cobre a tela INTEIRA ----
+   A folha já nasce pregada nos quatro cantos (top/right/bottom/left: 0), mas
+   um `max-height: calc(100dvh - 28px)` ainda a segurava: em 320x568 a folha
+   parava a 28 px do fundo e deixava uma faia de papel por baixo dela, com o
+   controle remoto a espreitar. O tecto sai - a folha encosta no fundo da tela.
+   O canto deixa de ser arredondado e a borda de baixo sai, porque uma folha
+   que encosta na borda não pode ter canto nem contorno virado para fora.
+
+   O espaço dos entalhes passa a ser ar DENTRO da folha: o cabeçalho respira o
+   entalhe de cima e o corpo o de baixo, em vez de a folha ficar mais curta
+   para os evitar. */
+@media (max-width: 720px) {
+
+    .sheet {
+        /* A folha cobre a tela inteira, sem margem: o cartão das setas fica
+           por cima da parte de baixo, e o corpo (abaixo) termina onde ele
+           começa. */
+        inset: 0;
+        width: auto;
+        height: auto;
+        max-height: none;
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+        border-bottom: 0;
+    }
+
+    .sheet-head {
+        padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    }
+
+    .sheet-body {
+        /* O painel cobre a tela, e o cartão das setas fica por cima da parte
+           de baixo. O corpo termina ONDE O CARTÃO COMEÇA (`--rail-baixo`): a
+           rolagem existe, mas a área visível nunca passa por baixo do cartão.
+           Um `padding-bottom` só afastava o fim do conteúdo; na posição
+           inicial os controlos do fundo continuavam cobertos. */
+        margin-bottom: var(--rail-baixo, 0px);
+        padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    }
+
+}
+
+/* ---- O menu em telas estreitas ----
+   O rotulo de um botao do menu nunca pode partir a meio de uma palavra:
+   "Segmentaçã/o" e "Configuraçõe/s" leem-se como um defeito de desenho, nao
+   como "Configuracoes". Em retrato o cartao do menu divide a faixa de baixo
+   com o das setas; o espaco que os rotulos precisam sai do padding dos dois
+   cartoes (os alvos de toque continuam nos 44 px) e nao do intervalo entre
+   eles, que existe para o dedo nao saltar de um cartao para o outro.
+
+   Na paisagem curta o menu e uma tira de seis itens no fundo. Com o icone ao
+   lado do rotulo sobravam ~68 px para o texto, e "Configuracoes" (65 px a
+   10 px de corpo) partia-se. Empilhado - icone por cima do rotulo - o texto
+   recebe a largura toda da celula, e os 44 px de altura continuam a chegar
+   (19 do icone + 3 de intervalo + 12 da linha + 6 de padding = 40). */
+@media (max-aspect-ratio: 1/1) {
+    .ctl-card { padding-left: 6px; padding-right: 6px; }
+    .rail .dock { padding: 6px; }
+    /* 9,5 px e o corpo com que o menu foi desenhado: "Configuracoes" mede
+       63 px e cabe nos 63 da celula. A 10 px mede 65 e parte-se. */
+    .rail .dock .dock-btn .lb { font-size: 9.5px; }
+}
+
+/* ============================================================
+   A LANTERNA: botao flutuante no canto da imagem
+   ============================================================
+
+   O botao vive SOBRE o canvas (dentro do .plate) e nao na coluna de
+   accoes. A razao e o layout: com o botao na coluna, abrir a camera
+   empurrava os botoes todos e a coluna ficava mais alta - e quem nao
+   ve a tela sente a mudanca. Flutuante, nada se move: o botao aparece
+   no canto superior direito da IMAGEM e fica sempre a mesma distancia
+   do bordo, com a mao no mesmo sitio.
+
+   A posicao sai das mesmas variaveis que a foto usa (--img-left,
+   --img-width, --img-top), publicadas pelo canvas: por isso o botao
+   acompanha a imagem em qualquer formato de ecra, com a foto em
+   retrato ou deitada, e sem um pixel de atraso. */
+
+.torch-float {
+    position: absolute;
+    right: calc(100% - var(--img-left, 0%) - var(--img-width, 100%) + 8px);
+    top: calc(var(--img-top, 0%) + 8px);
+    /* Acima da grade (3), da mascara (2) e das etiquetas (4) - e abaixo
+       dos paineis (40), que sao outra coisa. */
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    /* Fundo escuro e meio transparente: o botao le-se sobre uma foto
+       clara e sobre uma foto escura. */
+    background: rgba(18, 17, 15, 0.74);
+    color: #f2ede5;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.16s var(--ease), background-color 0.16s var(--ease),
+        border-color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+
+/* O `hidden` de um botao: o `display: inline-flex` do botao ganha ao
+   `display: none` do browser. A lanterna so aparece com a camera
+   aberta. */
+.torch-float[hidden] { display: none; }
+
+.torch-float .ic {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.torch-float:hover { border-color: var(--accent); }
+
+.torch-float:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* A luz acesa: o fundo muda e a luz ganha um halo. Quem nao ve a tela
+   nao precisa disto - o estado esta no nome do botao e na fala. */
+.torch-float.is-on {
+    color: #ffd9c8;
+    background: rgba(120, 47, 25, 0.86);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(226, 112, 79, 0.35), 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* As etiquetas que viviam no canto superior direito da imagem - a cor, o
+   nome da cor e a marca da varredura - descem quando a lanterna esta
+   la. Ninguem tapa ninguem, e nada se mexe no tamanho da imagem. */
+.canvas-stage.tem-lanterna .color-swatch,
+.canvas-stage.tem-lanterna .color-name {
+    top: calc(var(--img-top, 0%) + 60px);
+}
+
+.canvas-stage.tem-lanterna .note-badge.is-scan {
+    top: calc(var(--img-top, 0%) + 60px);
+    right: calc(100% - var(--img-left, 0%) - var(--img-width, 100%) + 8px);
+}
+
+/* Num telefone de 320 px os dois cartoes nao cabem lado a lado com o corpo do
+   menu a 9,5 px. Recupera-se a largura de tudo o que nao e alvo de toque - o
+   padding da faixa, o intervalo entre os cartoes e o padding interno - e o
+   rotulo desce para 9 px: os seis nomes voltam a caber numa linha, e os
+   botoes continuam acima dos 44 px. */
+@media (max-aspect-ratio: 1/1) and (max-width: 340px) {
+    .rail { gap: 12px; padding-left: 8px; padding-right: 8px; }
+    .ctl-card { padding-left: 3px; padding-right: 3px; }
+    .rail .dock { padding: 5px; }
+    /* O rotulo recebe a largura toda da celula: sem padding lateral, os 59 px
+       chegam para "Configuracoes" a 9 px. O alvo de toque nao perde area - o
+       padding que sai e o horizontal, e o botao continua com 58x64. */
+    .rail .dock .dock-btn { padding-left: 0; padding-right: 0; }
+    .rail .dock .dock-btn .lb { font-size: 9px; letter-spacing: -0.03em; }
+}
+
+/* =====================================================================
+   2026-12-08 - o menu volta ao desenho do backup (2026-12-04), e deita-se
+   quando a altura nao da.
+
+   O cartao do menu e o de sempre: seis botoes com o icone por cima do
+   rotulo. Em retrato divide a faixa de baixo com o das setas; na tela
+   deitada fica na coluna da direita, por baixo do controle - o lugar do
+   backup. O que mudou desde o backup foi o ROTULO: a tentativa de o mostrar
+   sempre inteiro partia "Configuracoes" em "Configuracoe" + "s", que se lia
+   como um defeito de desenho. Volta a linha unica (reticencias quando nao
+   cabe), e o botao encurta o nome: "Leitura", nao "Leitura automatica".
+
+   A ALTURA decide a forma da grelha, e a FORMA nunca muda: se a coluna da
+   direita tem altura para as TRES linhas do cartao, ele fica de pe (2
+   colunas x 3 linhas); se nao tem, o cartao DEITA-SE (3 colunas x 2 linhas).
+   O backup, nesta tela, espremia as linhas do menu a 10 px - botoes de 10
+   px, rotulos cortados, e seis botoes por cima uns dos outros. Nao e
+   preciso: deitado, o cartao mede 216x106 (duas linhas de 44 px, o alvo de
+   toque inteiro) e a coluna da direita cabe sem rodar.
+
+   A conta do limite: com a tela deitada, a coluna da direita tem a altura
+   da janela menos a barra de cima (55 px). O cartao do menu de pe mede 146
+   px (3 linhas de 44 px + 8 de intervalo + 14 de padding e borda) e o
+   controle, com as tres pilhas ao lado da cruz, mede 156 px; com 18 px de
+   intervalo entre os dois, dao 320 px. 55 + 320 = 375 px - abaixo de 470 o
+   cartao deita-se e a coluna das pilhas vira uma so fila. */
+/* ---- O rotulo mais longo precisa de 1 px de cada lado ----
+   Na tela deitada o nome mais comprido e "Configuracoes" (60 px de texto a
+   9,5 px). O botao da coluna estreita oferece 59 px, e o nome ficava cortado
+   por um pixel - coisa que nao se ve mas tambem nao se pode deixar. As
+   bordas do botao perdem 1 px de cada lado e o nome cabe inteiro. */
+@media (min-aspect-ratio: 1/1) {
+    .rail .dock-btn {
+        padding-left: 1px;
+        padding-right: 1px;
+    }
+}
+
+@media (min-aspect-ratio: 1/1) and (max-height: 470px) {
+
+    /* ============ Celular deitado: o site de pe ============
+       A tela inteira gira: a barra do topo vira uma COLUNA estreita na
+       esquerda (as pilulas em cima, a marca a ler de baixo para cima em
+       baixo, encostada ao pe), o palco ocupa o meio com a altura toda, e a
+       coluna da direita guarda o controle remoto em cima e o menu em baixo,
+       em tres colunas de cartoes altos. So a disposicao gira: o texto
+       continua de pe. */
+
+    .app {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    /* ---- Barra: coluna estreita na esquerda ----
+       So a barra da APP: o welcome tem um topo proprio, que continua em
+       pe (horizontal) mesmo deitado. */
+
+    .app .topbar {
+        grid-column: 1;
+        grid-row: 1;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 5px 8px;
+        border-bottom: 0;
+        border-right: 1px solid var(--line);
+    }
+
+    /* As pilulas ficam empilhadas no topo, na ordem da referencia: ?, tema
+       e idioma. column-reverse inverte a ordem do DOM (idioma, tema, ?). */
+    .app .masthead-tools {
+        order: -1;
+        flex-direction: column-reverse;
+        flex-wrap: nowrap;
+        gap: 8px;
+    }
+
+    /* A marca desce para o pe da coluna e le-se de baixo para cima. */
+    .app .topbar h1 {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        margin: 0;
+        font-size: 16px;
+        white-space: nowrap;
+    }
+
+    /* ---- Palco: o meio, com a altura toda ---- */
+
+    .stage {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    /* ---- Coluna da direita: controle em cima, menu em baixo ---- */
+
+    .rail {
+        grid-column: 3;
+        grid-row: 1;
+        width: clamp(206px, 26vw, 220px);
+        padding: 8px;
+        gap: 8px;
+        overflow: hidden;
+    }
+
+    /* O controle fica solto, sem caixa: as tres pilhas de origem passam a
+       uma COLUNA a ESQUERDA da cruz (com o Voltar desactivado em cima),
+       como na referencia. Os icones das pilhas giram 90 graus, na mesma
+       familia dos icones do menu; as setas da cruz continuam a apontar para
+       o lado certo da tela. */
+    .rail .ctl-card {
+        flex-direction: row-reverse;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 2px;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .rail .dir-hub { display: none; }
+
+    .rail .ctl-actions {
+        flex-direction: column-reverse;
+        gap: 6px;
+    }
+
+    .rail .ctl-actions .ctl-btn .ic { transform: rotate(90deg); }
+
+    /* A cruz com os 44 px exactos do alvo de toque. */
+    .rail .dir-pad {
+        grid-template-columns: repeat(3, 44px);
+        grid-template-rows: repeat(3, 44px);
+        gap: 3px;
+    }
+
+    .rail .dir-pad .tool-btn,
+    .rail .dir-pad #quadMode {
+        width: 44px;
+        height: 44px;
+    }
+
+    /* ---- O menu: tres colunas de cartoes altos ---- */
+
+    .rail .dock {
+        flex: 1;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        gap: 5px;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    /* A ordem da referencia: Segmentacao, Voz e Configuracoes em cima;
+       Quantizacao, Leitura e Treino em baixo. O grid-area fixa cada botao
+       no seu lugar sem mexer na ordem do DOM - que e a que o teclado e o
+       leitor de ecra percorrem. */
+    .rail .dock [data-toggle="seg"] { grid-area: 1 / 1; }
+    .rail .dock [data-toggle="voice"] { grid-area: 1 / 2; }
+    .rail .dock .dock-settings { grid-area: 1 / 3; }
+    .rail .dock [data-toggle="quant"] { grid-area: 2 / 1; }
+    .rail .dock [data-toggle="read"] { grid-area: 2 / 2; }
+    .rail .dock [data-toggle="train"] { grid-area: 2 / 3; }
+
+    /* Cada cartao: icone rodado 90 graus a esquerda e o rotulo a ler de
+       baixo para cima a direita - o par centrado no cartao alto. */
+    .rail .dock .dock-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 5px 3px;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .rail .dock .dock-btn .ic {
+        width: 20px;
+        height: 20px;
+        flex: 0 0 auto;
+        transform: rotate(90deg);
+    }
+
+    /* O rotulo vertical cabe inteiro no cartao mais baixo: em 320 px de
+       altura as 13 letras de "Configuracoes" a 10 px pedem ~72 px e o
+       cartao tem ~84 px uteis. */
+    .rail .dock .dock-btn .lb {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        font-size: 10px;
+        letter-spacing: 0;
+        white-space: nowrap;
+    }
+}
+
+/* Numa tela deitada muito baixa (celular dobravel, 320 px) as teclas da cruz
+   e as pilhas encolhem para 38 px - so o tamanho muda - para o menu continuar
+   com cartoes altos e o rotulo caber inteiro. */
+@media (min-aspect-ratio: 1/1) and (max-height: 340px) {
+    .rail .dir-pad {
+        grid-template-columns: repeat(3, 38px);
+        grid-template-rows: repeat(3, 38px);
+        gap: 3px;
+    }
+
+    .rail .dir-pad .tool-btn,
+    .rail .dir-pad #quadMode {
+        width: 38px;
+        height: 38px;
+    }
+
+    .rail .ctl-actions .ctl-btn {
+        width: 38px;
+        height: 38px;
+        min-height: 38px;
+    }
+
+    .rail .dock .dock-btn .lb { font-size: 9.5px; }
+}
+
+/* =====================================================================
+   2026-12-11 - o onboarding escrito no sentido da utilidade, e os
+   termos de uso em paragrafos.
+
+   A pagina 1 deixou de ser uma boas-vindas e passou a responder a
+   pergunta que a pessoa faz ao abrir ("para que serve isto?"): cada
+   linha diz o que ela CONSEGUE fazer. O manual deixou de ser um cartao
+   a parte e entrou na MESMA lista, como uma linha a mais.
+
+   A pagina 2 passou a ser os termos de uso, e o aviso em paragrafos: a
+   lista de topicos parecia uma serie de proibicoes soltas, e a regra
+   que mais importa - a mobilidade - ficava partida em tres topicos.
+   Em paragrafos, cada bloco e uma regra inteira.
+
+   O desenho nao muda: os paragrafos dos termos tem o mesmo corpo de
+   texto da lista antiga, e a lista das funcoes da pagina 1 e a mesma de
+   antes (so ha uma linha a mais).
+   ===================================================================== */
+
+/* Os paragrafos do aviso: um bloco por regra. O espaco entre eles e o
+   que separa as regras - sem linha, sem marcador. */
+.welcome-terms-text {
+    margin-top: 10px;
+    display: grid;
+    gap: 11px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+}
+
+.welcome-terms-text p { margin: 0; }
+
+/* Na folha da Ajuda o aviso vive dentro de um corpo de folha: o texto e
+   um pouco menor, para caber sem rolar e ler-se como documento. */
+.sheet-body .welcome-terms-text {
+    font-size: 13.5px;
+    gap: 10px;
+}
+
+/* A pagina 1 num ecra baixo: o espaco aperta-se, mas a TIPOGRAFIA nao. O
+   corpo e o da pagina 2 (14,5 px), e as duas paginas do onboarding leem-se
+   a mesma escala em qualquer altura. Se nao couber, a regiao rola - o que
+   se perdeu foi a promessa antiga de "caber sem rolar" em 320x568. */
+@media (max-height: 640px) {
+    .welcome-page--intro .welcome-page-scroll {
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+    .welcome-page--intro .welcome-features { margin-top: 9px; }
+    .welcome-page--intro .welcome-feature { padding: 3px 0; }
+}
