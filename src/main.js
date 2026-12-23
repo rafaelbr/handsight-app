@@ -85,10 +85,12 @@ function saiSplash() {
 
 // O tempo mínimo: a marca não pisca quando o modelo já está guardado.
 const SPLASH_MINIMO_MS = 700;
-// O tecto: uma ligação que não anda não pode prender a app para sempre. O
-// service worker tem 90 s para os pesos; aqui espera-se 60, e o que faltar
-// continua a descer por baixo. No fim, o painel de segmentação diz o estado.
-const SPLASH_LIMITE_MS = 60000;
+// O tecto: a abertura só espera pelo modelo que já está na cache. Se os pesos
+// ainda estão a descer, a app abre ao fim de 3 s e o download continua em
+// segundo plano; o painel de segmentação diz o que falta. Uma espera longa
+// aqui deixava o ecrã preso em "CARREGANDO" a quem volta antes de os pesos
+// acabarem.
+const SPLASH_LIMITE_MS = 3000;
 
 async function esperaPeloModelo() {
   if (!splash) {
