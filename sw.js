@@ -37,12 +37,26 @@
 //
 // A cache dos MODELOS tem versao propria e NAO e apagada aqui: os 70 MB dos
 // pesos sao preciosos e nao mudam a cada build.
-const CACHE = "handsight-shell-v32";
+const CACHE = "handsight-shell-v33";
 
 // Os pesos dos modelos. Cache separada da do casco: os pesos mudam de longe
 // em longe e valem 70 MB - não é para irem para dentro com o casco e
 // desaparecerem a cada actualização da app.
 const CACHE_MODELOS = "handsight-modelos-v1";
+
+// A mesma trava que o worker de segmentacao e a pagina usam (`navigator.locks`),
+// com o URL absoluto do ficheiro como nome. Quem chega primeiro descarrega e
+// guarda; os outros esperam e encontram o ficheiro na cache, sem baixar outra
+// vez os mesmos 53 MB. O prefixo tem de ser igual nos tres sitios.
+const TRAVA_MODELO = "handsight-modelo:";
+
+function comTravaDoModelo(href, fn) {
+  const locks = typeof navigator !== "undefined" && navigator.locks;
+  if (locks && typeof locks.request === "function") {
+    return locks.request(`${TRAVA_MODELO}${href}`, fn);
+  }
+  return fn();
+}
 
 // O mínimo para a app abrir sozinha, sem rede.
 const SHELL = [
@@ -79,15 +93,42 @@ function naoSeGuarda(url) {
 // worker desliga-a, ver segnext.worker.js).
 async function serveModelo(pedido, url) {
   const cache = await caches.open(CACHE_MODELOS);
-  const guardado = await cache.match(url.href);
+  const href = url.href;
+  const guardado = await cache.match(href);
   if (guardado) return guardado;
-  try {
-    const resposta = await fetch(pedido);
-    if (resposta && resposta.ok && resposta.type === "basic") {
-      const copia = resposta.clone();
-      cache.put(url.href, copia).catch(() => {});
+
+  // Quem esta a encher a cache (o worker ou a pagina) pede com este cabecalho:
+  // ele proprio guarda o ficheiro debaixo da trava do modelo. O service worker
+  // so encaminha para a rede; se esperasse pela mesma trava que quem pediu,
+  // ficava em deadlock.
+  if (pedido.headers.get("x-handsight-prefetch") === "1") {
+    try {
+      return await fetch(pedido);
+    } catch {
+      return new Response("Offline, and this model was never cached.", {
+        status: 504,
+        headers: { "Content-Type": "text/plain" },
+      });
     }
-    return resposta;
+  }
+
+  // O pedido normal (um cliente antigo, ou o proprio browser a ler um peso)
+  // espera pela mesma trava: se outro sitio ja esta a descarregar aquele
+  // ficheiro, encontra-o guardado quando a trava abrir, sem outra descarga.
+  try {
+    return await comTravaDoModelo(href, async () => {
+      const jaGuardado = await cache.match(href);
+      if (jaGuardado) return jaGuardado;
+      const resposta = await fetch(pedido);
+      if (resposta && resposta.ok && resposta.type === "basic") {
+        const tipo = (resposta.headers.get("content-type") || "").toLowerCase();
+        if (!tipo.includes("text/html")) {
+          const copia = resposta.clone();
+          await cache.put(href, copia).catch(() => {});
+        }
+      }
+      return resposta;
+    });
   } catch {
     return new Response("Offline, and this model was never cached.", {
       status: 504,
@@ -147,19 +188,33 @@ async function guardaModelos() {
     for (const ficheiro of ficheiros) {
       const url = new URL(`models/${backbone}-ade20k/${ficheiro}`, self.location.href).href;
       try {
-        const jaLa = await cache.match(url);
-        if (jaLa) continue;
-        const restante = fim - Date.now();
-        if (restante <= 0) return;
-        const ctrl = new AbortController();
-        const limite = setTimeout(() => ctrl.abort(), restante);
-        try {
-          const resposta = await fetch(url, { cache: "no-store", signal: ctrl.signal });
-          if (!resposta.ok) continue;
-          await cache.put(url, resposta.clone());
-        } finally {
-          clearTimeout(limite);
-        }
+        await comTravaDoModelo(url, async () => {
+          const jaLa = await cache.match(url);
+          if (jaLa) return;
+          const restante = fim - Date.now();
+          if (restante <= 0) return;
+          const ctrl = new AbortController();
+          const limite = setTimeout(() => ctrl.abort(), restante);
+          try {
+            const resposta = await fetch(url, { cache: "no-store", signal: ctrl.signal });
+            if (!resposta.ok) return;
+            const tipo = (resposta.headers.get("content-type") || "").toLowerCase();
+            if (tipo.includes("text/html")) return;
+            // O corpo ja vem descodificado do fetch: guardar sem o cabecalho de
+            // codificacao evita que o browser tente descodifica-lo outra vez.
+            const cabecalhos = new Headers(resposta.headers);
+            cabecalhos.delete("content-encoding");
+            cabecalhos.delete("content-length");
+            const guardar = new Response(resposta.body, {
+              status: resposta.status,
+              statusText: resposta.statusText,
+              headers: cabecalhos,
+            });
+            await cache.put(url, guardar);
+          } finally {
+            clearTimeout(limite);
+          }
+        });
       } catch {
         // Sem rede, sem tempo ou com o ficheiro em falta: fica para a página
         // tratar. O que já desceu fica guardado.
