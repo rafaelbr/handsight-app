@@ -461,7 +461,13 @@ export function runSegnext(onDone) {
       if (data.stage === "downloading") {
         const mb = Math.round((data.loaded / 1048576) * 10) / 10;
         const total = Math.round((data.total / 1048576) * 10) / 10;
-        sendStatus(`${t("segnext.downloading")} ${mb} / ${total} MB`);
+        // Sem Content-Length Util (o servidor responde com gzip e o browser
+        // descodifica o corpo): mostra so o que ja desceu, em vez de "x / 0".
+        sendStatus(
+          total > 0
+            ? `${t("segnext.downloading")} ${mb} / ${total} MB`
+            : `${t("segnext.downloading")} ${mb} MB`,
+        );
       } else {
         sendStatus(data.detail || t("segnext.loading"));
       }
@@ -622,6 +628,9 @@ export function runSegnext(onDone) {
       width: image.width,
       height: image.height,
       url: modeloUrl(backboneAtual),
+      // O modelo leve e o destino da recuperacao quando a GPU cai: e ele que
+      // cabe na memoria do telefone e corre na CPU.
+      urlLeve: modeloUrl(BACKBONE_SEM_GPU),
       runId: thisRun,
       // A GPU ja morreu uma vez nesta sessao: nao se insiste nela.
       forcarCpu: gpuFalhou,

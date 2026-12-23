@@ -19,6 +19,19 @@ import { showStatus } from "../core/pipeline.js";
 // precisa de mudar também - e a cache antiga fica ali, a ocupar espaço.
 const CACHE = "handsight-modelos-v1";
 
+// A mesma trava do service worker e do worker de segmentacao (o nome e o URL
+// absoluto do ficheiro). Evita que a pagina e o worker descarreguem os mesmos
+// 53 MB ao mesmo tempo: quem chega primeiro guarda, os outros encontram.
+const TRAVA_MODELO = "handsight-modelo:";
+
+function comTravaDoModelo(href, fn) {
+  const locks = typeof navigator !== "undefined" && navigator.locks;
+  if (locks && typeof locks.request === "function") {
+    return locks.request(`${TRAVA_MODELO}${href}`, fn);
+  }
+  return fn();
+}
+
 // Os ficheiros de cada backbone: a configuração, o processador e os pesos.
 const FICHEIROS = ["config.json", "preprocessor_config.json", "onnx/model.onnx"];
 
@@ -105,11 +118,26 @@ export async function guardaModelo(backbone, aoProgredir) {
   };
   for (const ficheiro of FICHEIROS) {
     const url = urlDe(backbone, ficheiro);
-    // Já está guardado? Não se volta a buscar.
-    const guardado = await cache.match(url);
-    if (!guardado) {
-      const resposta = await fetch(url, { cache: "no-store" });
+    await comTravaDoModelo(url, async () => {
+      // Já está guardado? Não se volta a buscar.
+      const guardado = await cache.match(url);
+      if (guardado) {
+        if (ficheiro.endsWith(".onnx")) {
+          // Já estava cá: o progresso não andou, mas este ficheiro conta.
+          bytes += total * 1024 * 1024;
+          progresso();
+        }
+        return;
+      }
+      const resposta = await fetch(url, {
+        cache: "no-store",
+        // Quem esta a encher a cache guarda o ficheiro; o service worker so
+        // encaminha (ver serveModelo em public/sw.js).
+        headers: { "x-handsight-prefetch": "1" },
+      });
       if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+      const tipo = (resposta.headers.get("content-type") || "").toLowerCase();
+      if (tipo.includes("text/html")) throw new Error(`HTTP ${resposta.status} (HTML)`);
       // O corpo é lido pedaço a pedaço para o progresso ser honesto: um
       // ficheiro de 53 MB que aparecesse de uma vez daria um progresso que
       // salta de 0 para 100.
@@ -118,11 +146,7 @@ export async function guardaModelo(backbone, aoProgredir) {
         progresso();
       });
       await cache.put(url, copia);
-    } else if (ficheiro.endsWith(".onnx")) {
-      // Já estava cá: o progresso não andou, mas este ficheiro conta.
-      bytes += total * 1024 * 1024;
-      progresso();
-    }
+    });
   }
   return backbone;
 }
@@ -144,6 +168,9 @@ async function corpoComProgresso(resposta, aoLer) {
     aoLer(value.byteLength);
   }
   const headers = new Headers(resposta.headers);
+  // O fetch ja descodificou o corpo; manter o content-encoding faria o
+  // browser tentar descodifica-lo outra vez quando servisse a cache.
+  headers.delete("Content-Encoding");
   if (!headers.has("Content-Type")) {
     headers.set("Content-Type", "application/octet-stream");
   }

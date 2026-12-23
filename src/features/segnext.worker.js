@@ -343,13 +343,194 @@ async function escolheDtype(device, temQ8, base) {
   return "q8";
 }
 
+// A cache dos pesos e a do service worker ("handsight-modelos-v1"). O
+// transformers.js le e escreve nela por este adaptador: assim le os pesos
+// locais mesmo antes de o worker estar sob o controlo do service worker, e
+// nao cria a cache paralela da biblioteca.
+const CACHE_MODELOS = "handsight-modelos-v1";
+
+function chaveDaCache(chave) {
+  try {
+    return new URL(String(chave), self.location.href).href;
+  } catch {
+    return String(chave);
+  }
+}
+
+function respostaDeModeloValida(resposta) {
+  if (!resposta || !resposta.ok) return false;
+  const tipo = (resposta.headers.get("content-type") || "").toLowerCase();
+  // Um servidor de aplicacao devolve HTML com 200 para um ficheiro que nao
+  // existe; isso nunca e um peso nem um JSON de configuracao.
+  return !tipo.includes("text/html");
+}
+
+const cacheDosModelos = {
+  async match(chave) {
+    try {
+      if (typeof caches === "undefined") return undefined;
+      const cache = await caches.open(CACHE_MODELOS);
+      const resposta = await cache.match(chaveDaCache(chave));
+      return respostaDeModeloValida(resposta) ? resposta : undefined;
+    } catch {
+      return undefined;
+    }
+  },
+  async put(chave, resposta) {
+    try {
+      if (typeof caches === "undefined") return;
+      const cache = await caches.open(CACHE_MODELOS);
+      await cache.put(chaveDaCache(chave), resposta);
+    } catch {
+      // Sem cache (modo privado, quota cheia): a carga segue com o que veio da rede.
+    }
+  },
+};
+
+// O computador, a pagina e o service worker partilham a mesma trava por
+// ficheiro. Quem chega primeiro descarrega e guarda; os outros esperam e
+// encontram o ficheiro na cache, sem o descarregar outra vez.
+function comTravaDoModelo(href, fn) {
+  const nome = `handsight-modelo:${href}`;
+  if (
+    typeof navigator !== "undefined" &&
+    navigator.locks &&
+    typeof navigator.locks.request === "function"
+  ) {
+    return navigator.locks.request(nome, fn);
+  }
+  return fn();
+}
+
+function cabecalhosSemCodificacao(resposta) {
+  const cabecalhos = new Headers(resposta.headers);
+  // O fetch ja descodificou o corpo. Um content-encoding que ficasse aqui
+  // faria o browser tentar descodifica-lo outra vez quando o servir da cache.
+  cabecalhos.delete("content-encoding");
+  cabecalhos.delete("content-length");
+  return cabecalhos;
+}
+
+async function garantirFicheiroNaCache(href, run) {
+  if (typeof caches === "undefined") return;
+  let cache;
+  try {
+    cache = await caches.open(CACHE_MODELOS);
+  } catch {
+    return;
+  }
+  const existente = await cache.match(href).catch(() => null);
+  if (respostaDeModeloValida(existente)) return;
+  if (existente) await cache.delete(href).catch(() => {});
+
+  await comTravaDoModelo(href, async () => {
+    const agora = await cache.match(href).catch(() => null);
+    if (respostaDeModeloValida(agora)) return;
+    if (agora) await cache.delete(href).catch(() => {});
+    let resposta;
+    try {
+      resposta = await fetch(href, {
+        cache: "no-store",
+        headers: { "x-handsight-prefetch": "1" },
+      });
+    } catch {
+      throw new Error(`Failed to fetch ${href}`);
+    }
+    if (!resposta || !resposta.ok) {
+      throw new Error(`Failed to fetch ${href} (HTTP ${resposta ? resposta.status : 0})`);
+    }
+    const tipo = (resposta.headers.get("content-type") || "").toLowerCase();
+    if (tipo.includes("text/html")) {
+      // Um servidor de aplicacao devolve HTML com 200 para um ficheiro que
+      // nao existe; ler isso como modelo so daria um erro sem sentido.
+      throw new Error(`Failed to fetch ${href}: Unexpected token '<'`);
+    }
+    const codificado = Boolean(resposta.headers.get("content-encoding"));
+    const total = codificado ? 0 : Number(resposta.headers.get("content-length")) || 0;
+    const grande = href.includes("/onnx/") || total >= 1048576;
+    let carregados = 0;
+    let ultimoAviso = 0;
+    const avisar = (forcado) => {
+      if (!grande) return;
+      const agora = Date.now();
+      if (!forcado && agora - ultimoAviso < 200) return;
+      ultimoAviso = agora;
+      post("status", { stage: "downloading", loaded: carregados, total }, run);
+    };
+    const cabecalhos = cabecalhosSemCodificacao(resposta);
+    let corpoPut;
+    if (!resposta.body || typeof resposta.body.getReader !== "function") {
+      let copia;
+      try {
+        copia = await resposta.arrayBuffer();
+      } catch {
+        throw new Error(`Failed to fetch ${href}`);
+      }
+      carregados = copia.byteLength;
+      corpoPut = new Response(copia, {
+        status: resposta.status,
+        statusText: resposta.statusText,
+        headers: cabecalhos,
+      });
+    } else {
+      avisar(true);
+      const leitor = resposta.body.getReader();
+      const fluxo = new ReadableStream({
+        async pull(controlador) {
+          try {
+            const { done, value } = await leitor.read();
+            if (done) {
+              controlador.close();
+              return;
+            }
+            carregados += value.byteLength;
+            avisar(false);
+            controlador.enqueue(value);
+          } catch (erro) {
+            controlador.error(erro);
+          }
+        },
+        cancel(motivo) {
+          return leitor.cancel(motivo);
+        },
+      });
+      corpoPut = new Response(fluxo, {
+        status: resposta.status,
+        statusText: resposta.statusText,
+        headers: cabecalhos,
+      });
+    }
+    try {
+      await cache.put(href, corpoPut);
+    } catch {
+      // Sem espaco ou cache indisponivel: a carga segue pela rede, como antes.
+    }
+    if (grande) avisar(true);
+  });
+}
+
+// Os tres ficheiros de um bundle (o peso e os dois JSON). Ficam todos na
+// cache ANTES de o relogio da GPU comecar: assim o tempo de um download
+// grande nunca e confundido com uma GPU que nao responde.
+async function garantirPesosNaCache(url, dtype, run) {
+  const ficheiros = [
+    "config.json",
+    "preprocessor_config.json",
+    dtype === "q8" ? "onnx/model_quantized.onnx" : "onnx/model.onnx",
+  ];
+  for (const nome of ficheiros) {
+    const href = new URL(`${url}/${nome}`, self.location.href).href;
+    await garantirFicheiroNaCache(href, run);
+  }
+}
+
 // The model this request asked for: loaded, or taken from the cache.
 //
 // The pair (model, processor) is RETURNED, not kept in a global: two runs
 // can be alive at the same time, and each one has to use ITS model. With a
 // global, a load that finished in between changed the model under the run
 // that was already inferindo.
-async function ensureModel(url, run, forcarCpu, temQ8) {
+async function ensureModel(url, run, forcarCpu, temQ8, urlLeve) {
   // In a browser the library refuses local files by default
   // (env.allowLocalModels is false outside Node): it only talks to the Hub.
   // The bundle lives on this app's own origin, so it is allowed here.
@@ -365,6 +546,11 @@ async function ensureModel(url, run, forcarCpu, temQ8) {
   // enche a instalaÃ§Ã£o da PWA antes de a app precisar do modelo.
   // A cache da biblioteca ficava a repetir o que o service worker jÃ¡ tem.
   env.useBrowserCache = false;
+  // Os pesos vivem na cache do service worker. Por este adaptador a
+  // biblioteca le-os de la - mesmo antes de o worker estar sob o controlo do
+  // service worker - e nao cria a cache paralela dela.
+  env.useCustomCache = true;
+  env.customCache = cacheDosModelos;
 
   // JÃ¡ carregado nesta sessÃ£o: volta a usar, sem baixar nem parsear de novo.
   const guardado = MODELOS.get(url);
@@ -372,7 +558,7 @@ async function ensureModel(url, run, forcarCpu, temQ8) {
 
   // A fila: esta carga espera que a anterior acabe. A promessa da fila Ã© a
   // da Ãºltima carga, e uma carga que falhou nÃ£o pÃ¡ra a seguinte.
-  const minha = filaCargas.then(() => carregaModelo(url, run, forcarCpu, temQ8));
+  const minha = filaCargas.then(() => carregaModelo(url, run, forcarCpu, temQ8, urlLeve));
   filaCargas = minha.then(
     () => {},
     () => {},
@@ -382,7 +568,7 @@ async function ensureModel(url, run, forcarCpu, temQ8) {
 
 // The load itself. It only runs when the queue lets it, so two models are
 // never loaded at the same time.
-async function carregaModelo(url, run, forcarCpu, temQ8) {
+async function carregaModelo(url, run, forcarCpu, temQ8, urlLeve) {
   // Another round may have loaded it while this one waited in the queue.
   const guardado = MODELOS.get(url);
   if (guardado) return guardado;
@@ -395,8 +581,21 @@ async function carregaModelo(url, run, forcarCpu, temQ8) {
   let dtype = await escolheDtype(device, temQ8, url);
   const options = { dtype, session_options: { ...OPCOES_SESSAO } };
   let deviceUsado = device;
+  let registoUrl = url;
 
   const rotulo = url.split("/").filter(Boolean).pop() || url;
+
+  // Os pesos (o ONNX grande e os dois JSON) para a cache ANTES do relogio da
+  // GPU: assim o tempo de um download lento nunca e confundido com uma GPU
+  // que nao respondeu. A carga da sessao, sim, continua contra o relogio.
+  try {
+    await garantirPesosNaCache(url, dtype, run);
+  } catch (error) {
+    if (dtype !== "q8") throw error;
+    dtype = "fp32";
+    options.dtype = dtype;
+    await garantirPesosNaCache(url, dtype, run);
+  }
 
   post("status", {
     stage: "loading",
@@ -458,7 +657,7 @@ async function carregaModelo(url, run, forcarCpu, temQ8) {
         AutoProcessor.from_pretrained(url),
       ]);
       dtype = "fp32";
-    } else if (!gpuMorreu(error)) {
+    } else if (!adapter || (!gpuMorreu(error) && !gpuMorta)) {
       throw error;
     } else {
       // A GPU morreu ao criar a sessao - foi o que aconteceu no telefone: o
@@ -469,20 +668,26 @@ async function carregaModelo(url, run, forcarCpu, temQ8) {
       gpuMorta = true;
       post("gpu-morreu", { mensagem: "A GPU nÃ£o aceitou o modelo" }, run);
       post("status", { stage: "loading", detail: "A GPU nÃ£o aceitou o modelo, usando a CPUâ€¦" }, run);
+      const urlCpu = urlLeve || url;
+      registoUrl = urlCpu;
+      if (urlCpu !== url) {
+        await garantirPesosNaCache(urlCpu, "fp32", run);
+        post("status", { stage: "loading", detail: "Usando o modelo leve na CPU..." }, run);
+      }
       carregado = await Promise.all([
-        AutoModelForSemanticSegmentation.from_pretrained(url, {
+        AutoModelForSemanticSegmentation.from_pretrained(urlCpu, {
           dtype: "fp32",
           device: "wasm",
           session_options: { ...OPCOES_SESSAO },
         }),
-        AutoProcessor.from_pretrained(url),
+        AutoProcessor.from_pretrained(urlCpu),
       ]);
       deviceUsado = "wasm";
     }
   }
 
   const registo = {
-    url,
+    url: registoUrl,
     model: carregado[0],
     processor: carregado[1],
     // A precisao com que o modelo foi carregado (fp32 ou q8): a carga de
@@ -493,7 +698,7 @@ async function carregaModelo(url, run, forcarCpu, temQ8) {
     fp16: suporteFp16,
     gpu: descricaoGpu,
   };
-  MODELOS.set(url, registo);
+  MODELOS.set(registo.url, registo);
   return registo;
 }
 
@@ -511,28 +716,35 @@ function gpuMorreu(error) {
 // The GPU died halfway: the model goes to the CPU. The old one is NOT disposed
 // from memory (disposing takes the adapter down), but it is not used again:
 // the CPU one takes its place in the table.
-async function recarregaNaCpu(registo, run) {
+async function recarregaNaCpu(registo, run, urlLeve) {
   const url = registo.url;
+  const urlCpu = urlLeve || url;
   // A GPU morreu a serio. A memoria fica aqui, para a carga seguinte nao a
   // tentar outra vez, e a app e avisada para guardar a marca no aparelho.
   gpuMorta = true;
   post("gpu-morreu", { mensagem: "A GPU parou a meio" }, run);
-  try {
-    await registo.model.dispose();
-  } catch {
-    // The model was already released.
+  // O modelo pesado nao volta a ser usado: sai da tabela (para a proxima
+  // rodada nao o encontrar como se ainda servisse) e o leve entra no lugar.
+  // A sessao WebGPU que morreu NAO leva dispose(): no ort-web, libertar uma
+  // sessao com o contexto perdido pode estragar a memoria WASM e a carga
+  // seguinte na CPU falha com "memory access out of bounds". Sem a entrada na
+  // tabela, o garbage collector liberta-a.
+  if (MODELOS.get(url)?.model === registo.model) MODELOS.delete(url);
+  const dtypeCpu = registo.dtype === "q8" ? "q8" : "fp32";
+  if (urlCpu !== url) {
+    await garantirPesosNaCache(urlCpu, dtypeCpu, run);
   }
-  post("status", { stage: "loading", detail: "A GPU parou no meio, usando a CPUâ€¦" }, run);
+  post("status", { stage: "loading", detail: "A GPU parou no meio, usando a CPU..." }, run);
   const [modelo, processador] = await Promise.all([
-    AutoModelForSemanticSegmentation.from_pretrained(url, {
-      dtype: registo.dtype === "q8" ? "q8" : "fp32",
+    AutoModelForSemanticSegmentation.from_pretrained(urlCpu, {
+      dtype: dtypeCpu,
       device: "wasm",
       session_options: { ...OPCOES_SESSAO },
     }),
-    AutoProcessor.from_pretrained(url),
+    AutoProcessor.from_pretrained(urlCpu),
   ]);
-  const novo = { ...registo, model: modelo, processor: processador, device: "wasm" };
-  MODELOS.set(url, novo);
+  const novo = { ...registo, url: urlCpu, model: modelo, processor: processador, device: "wasm" };
+  MODELOS.set(urlCpu, novo);
   return novo;
 }
 
@@ -590,7 +802,7 @@ self.addEventListener("unhandledrejection", (event) => {
 });
 
 async function segmenta(pedido) {
-  const { pixels, width, height, runId, url, forcarCpu, temQ8 } = pedido;
+  const { pixels, width, height, runId, url, urlLeve, forcarCpu, temQ8 } = pedido;
   // O id desta rodada fica preso a ela: dois pedidos sobrepostos (o ao vivo
   // pede um quadro enquanto o anterior ainda estÃ¡ a correr) trocavam as
   // respostas, e a app descartava a que estava Ã  espera.
@@ -613,7 +825,7 @@ async function segmenta(pedido) {
     // limpa, e e isso que o `reiniciar` diz a pagina.
     let registo;
     try {
-      registo = await ensureModel(url || "/models/segnext-mscan-b-ade20k", run, forcarCpu, temQ8);
+      registo = await ensureModel(url || "/models/segnext-mscan-b-ade20k", run, forcarCpu, temQ8, urlLeve);
     } catch (error) {
       post("error", { message: textoDoErro(error), reiniciar: true }, run);
       return;
@@ -643,8 +855,8 @@ async function segmenta(pedido) {
           : await registo.model(inputs);
       small = argmaxAndConfidence(output.logits || output);
     } catch (error) {
-      if (!gpuMorreu(error)) throw error;
-      registo = await recarregaNaCpu(registo, run);
+      if (registo.device !== "webgpu" || (!gpuMorreu(error) && !gpuMorta)) throw error;
+      registo = await recarregaNaCpu(registo, run, urlLeve);
       const tProc = performance.now();
       inputs = await registo.processor(image);
       tempos.processador = performance.now() - tProc;
