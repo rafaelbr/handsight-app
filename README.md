@@ -1,94 +1,179 @@
 # HandSight
 
-> **Experimente sem instalar nada:** a demo corre no navegador em
-> **[rafaelbr.github.io/handsight-app](https://rafaelbr.github.io/handsight-app/)**.
+**HandSight** is an open-source assistive web app that turns an image into sound for **blind and visually impaired users**. The brightness of each point becomes a musical note, the picture can read itself aloud line by line, and the app speaks colours and recognised objects in English, Portuguese or Spanish. Everything runs in the browser: no account, no backend, and nothing is uploaded unless you use the optional AI Review.
 
-Site que transforma uma imagem em som. Para pessoas cegas e com baixa visão, a
-luminosidade de cada ponto vira notas musicais; a app também lê a imagem
-sozinha, linha a linha, responde por voz e diz o que há na cena. Tudo corre no
-navegador, em inglês, português e espanhol, e instala como app no celular.
+**Try it in your browser (no install):** [rafaelbr.github.io/handsight-app](https://rafaelbr.github.io/handsight-app/)
 
-## O que faz
+It is also a PWA: install it on a phone or computer and it opens offline, with on-device image segmentation (SegNeXt, 150 ADE20K classes).
 
-- **Tom pelo dedo** — arraste sobre a imagem e ouça o brilho de cada ponto como
-  nota; a cor e a classe do ponto são faladas.
-- **Leitura automática** — a varredura lê a imagem linha a linha (ou coluna a
-  coluna), ao ritmo que se escolher.
-- **Voz** — a app fala os estados, as cores e as classes em PT, EN ou ES; a
-  interface muda de idioma sozinha, pelo idioma do navegador.
-- **Segmentação** — 150 classes do ADE20K (SegNeXt), corridas no próprio
-  navegador: nada sai do computador.
-- **Offline** — instalada, a app abre sem rede e segmenta sem ligação nenhuma.
+---
 
-## Requisitos
+## Purpose
 
-- Node.js 20.19+ e npm 10+.
+HandSight helps blind and low-vision users explore images by ear. The light and dark of a photograph become pitch; colours, brightness levels and object classes are spoken aloud; and a semantic mask shows what the model recognises.
 
-## Rodar
+---
+
+## From Vision to Sound
+
+Every point of the image carries a brightness level, and that level is played as a musical note: brighter points sound higher, darker points lower. Drag a finger over the image (or move the pointer) to hear each point; the note stops when the finger leaves the image.
+
+Visual information reaches the user through three channels:
+
+- **Tone**: the brightness under the probe, as a musical note.
+- **Voice**: the colour name, brightness level and class under the probe, spoken aloud.
+- **Mask**: the semantic segmentation over the photo, with a legend of classes, area and confidence.
+
+With headphones, spatial audio moves the note left or right to match the probe's position on the image.
+
+---
+
+## Concept
+
+HandSight follows a **sensory substitution** approach:
+
+- Vision → image processing
+- Touch → active exploration
+- Sound and speech → perception
+
+The user explores a scene by touching or scanning the image, while the system conveys the underlying visual information through musical notes, voice and spatial audio.
+
+---
+
+## How HandSight Works
+
+1. The image comes from the built-in photograph, a file or URL, the live camera or the training shapes.
+2. The frame is reduced to a few brightness levels (default: 6 levels) and smoothed with a median filter (kernel 10); white balance removes colour casts, and colour can be kept or turned to grayscale.
+3. Touching a point samples its brightness and plays it as a musical note.
+4. **Automatic reading** sweeps the image row by row or column by column (7 probes, 200 px/s by default), with optional auto-advance through grid blocks.
+5. **Segmentation** runs SegNeXt (MSCAN) in a Web Worker with ONNX Runtime Web (WebGPU when available, WASM/CPU as fallback) and returns 150 ADE20K classes, confidence per class and a mask.
+6. **Voice guidance** speaks colours, levels, classes and control states through the browser's Web Speech API; no external speech service is called.
+
+The live camera adds a torch with auto/on/off modes, and turns the current frame into a photo when the camera closes.
+
+---
+
+## Applications
+
+- Assistive technology for blind and low-vision users
+- Sensory substitution research
+- Accessibility training: the **Training** mode offers three levels of geometric shapes to practise the tones
+- On-device segmentation experiments in the browser
+
+---
+
+## What it does
+
+| Feature | Description |
+|---|---|
+| Point tone | Plays the brightness under a finger or pointer as a musical note |
+| Automatic reading | Sweeps the image by columns or rows, with auto-advance per block |
+| Live camera | Analyses the camera frame live, controls the torch (auto/on/off) and keeps the frame as a photo |
+| Voice guidance | Speaks colours, levels, classes, confidence and control states; spatial audio for position |
+| Segmentation | SegNeXt with 150 ADE20K classes, mask, legend and confidence controls |
+| Training | Three levels of geometric shapes to practise reading tones and classes |
+| AI Review (optional) | Sends a reduced copy to the vision endpoint you configure and reads the description back |
+
+---
+
+## Run locally
+
+| Requirement | Needed for | How to check |
+|---|---|---|
+| Node.js 20.19+ (tested with Node 24) | dev server and build | `node --version` |
+| npm 10+ | installing dependencies | `npm --version` |
+| Modern browser (WebGPU optional) | running the app; falls back to WASM/CPU | — |
 
 ```bash
-npm install
-npm run dev          # desenvolvimento, em http://localhost:5173
+git clone https://github.com/rafaelbr/handsight-app.git
+cd handsight-app
+npm ci
+npm run dev        # http://localhost:5173
 ```
 
 ```bash
-npm run build        # gera o dist/
-npm run preview      # serve o build, em http://localhost:4173
+npm run build      # builds dist/
+npm run preview    # serves dist/ at http://localhost:4173
+npm run pwa        # build + preview
 ```
 
-## Instalar no celular
+`npm run dev:net` exposes the dev server on the local network, for testing on a phone connected to the same Wi-Fi.
 
-A app é uma PWA: sirva o `dist/` atrás de HTTPS, abra no Chrome do celular e
-toque em **Instalar aplicativo**. A partir daí ela abre sozinha, sem o Chrome, e
-sobrevive a perder a rede.
+---
 
-## Os modelos de segmentação
+## Segmentation models
 
-A segmentação corre com o SegNeXt (MSCAN-T/S/B/L). Os pesos não vêm no
-repositório por causa do tamanho (363 MB no total, e o GitHub não aceita
-ficheiros acima de 100 MB): descarregue-os no release
-[**models-v1**](https://github.com/rafaelbr/handsight-app/releases/tag/models-v1) e
-coloque cada `model.onnx` dentro de `public/models/<backbone>-ade20k/onnx/`.
-Sem os pesos todo o resto da app funciona; só a segmentação fica indisponível.
-(A demo do Pages já traz dois deles, o MSCAN-S e o MSCAN-T.)
+The app has one segmentation engine: **SegNeXt** (MSCAN + LightHamHead) with the 150 classes of ADE20K, running entirely in the browser.
 
-| Backbone | Peso | mIoU (ADE20K) | Papel |
-|---|---|---|---|
-| MSCAN-T | 17 MB | 41,1 | o mais rápido (usado quando não há GPU) |
-| MSCAN-S | 53 MB | 44,3 | o padrão quando há GPU |
-| MSCAN-B | 106 MB | 48,5 | o mais preciso dos leves |
-| MSCAN-L | 187 MB | 51,0 | o mais preciso |
+The ONNX weights are not stored in the repository (they total 363 MB, and GitHub rejects files over 100 MB). Download them from the release [**models-v1**](https://github.com/rafaelbr/handsight-app/releases/tag/models-v1) and place each `model.onnx` at the path below.
 
-## Privacidade
+| Backbone | Size | mIoU (ADE20K) | Role | Place at |
+|---|---|---|---|---|
+| MSCAN-T | 17 MB | 41.1 | fastest; fallback without GPU | `public/models/segnext-mscan-t-ade20k/onnx/model.onnx` |
+| MSCAN-S | 53 MB | 44.3 | default when a GPU is available | `public/models/segnext-mscan-s-ade20k/onnx/model.onnx` |
+| MSCAN-B | 106 MB | 48.5 | most precise of the light models | `public/models/segnext-mscan-b-ade20k/onnx/model.onnx` |
+| MSCAN-L | 187 MB | 51.0 | most precise | `public/models/segnext-mscan-l-ade20k/onnx/model.onnx` |
 
-Nada sai do computador. A chave da **Revisão IA** — opcional, e configurada pelo
-próprio utilizador — fica só no `sessionStorage` do navegador e morre com o
-separador. O único pedido para fora é o endpoint que o utilizador escrever nas
-Configurações; sem endpoint configurado, nada é enviado.
+Without the weights, the rest of the app works; only segmentation is unavailable. The live demo already includes **MSCAN-T** and **MSCAN-S**.
 
-## Acessibilidade
+---
 
-A interface é feita para leitor de tela e teclado, com som e voz como caminho
-principal. O que foi corrigido ficou registado em `docs/acessibilidade.md`.
+## Install as an app (PWA)
 
-## Licenças
+Open the [demo](https://rafaelbr.github.io/handsight-app/) over HTTPS in Chrome and choose **Install app** (or **Add to Home screen**). Once installed, the app opens without the browser and works offline: the service worker caches the app shell and automatically stores the MSCAN-S and MSCAN-T weights. The photo you open stays in the page and is never cached.
 
-- Código: Apache-2.0 — ver `LICENSE`.
-- Fonte da marca: Squarish Sans CT SC (SIL OFL 1.1) — ver `src/fonts/OFL.txt`.
-- Fotografia inicial: John De Leon, Pexels License — ver `IMAGE-CREDITS.md`.
+A service worker only runs in a secure context (`https://` or `localhost`).
 
-## Estrutura
+---
 
-```
+## Privacy
+
+By default, nothing leaves your computer. There is no backend, no account and no telemetry.
+
+- The image, the tone synthesis, the speech and the segmentation all run in the browser.
+- The photo you open is never cached; it stays in the browser's memory.
+- Model weights are served by the app itself.
+- The only exception is the optional **AI Review**: a reduced copy of the image (longest side 768 px) is sent to the endpoint you configure, and only when you press **Analyse image**. An API key, if you set one, stays in `sessionStorage` and dies with the tab.
+
+---
+
+## Accessibility
+
+The interface is built for screen readers and keyboard use, with sound and voice as the primary output. It has 44 px touch targets, visible focus, and controls that announce their state. The accessibility review is documented in [`docs/acessibilidade.md`](docs/acessibilidade.md).
+
+---
+
+## Disclaimer
+
+HandSight is an experimental assistive technology prototype. It is **not** a mobility aid and **not** a medical device. It does not replace a cane, a guide dog or any other mobility tool, and the live camera is not an obstacle detector. Never use HandSight to cross streets, navigate or detect obstacles.
+
+---
+
+## License
+
+HandSight is released under the **Apache License 2.0**. See [`LICENSE`](LICENSE).
+
+- **Code:** Apache-2.0.
+- **SegNeXt models:** Apache-2.0 (Guo et al., *SegNeXt: Rethinking Convolutional Attention Design for Semantic Segmentation*, NeurIPS 2022).
+- **Fonts:** self-hosted in `src/fonts/`; the brand font Squarish Sans CT SC is under the SIL Open Font License 1.1 (see [`src/fonts/OFL.txt`](src/fonts/OFL.txt)).
+- **Initial photograph:** *Clouds over Mountains and River* by John De Leon, Pexels License (see [`IMAGE-CREDITS.md`](IMAGE-CREDITS.md)).
+
+---
+
+## Structure
+
+```text
 handsight-app/
 ├── index.html · vite.config.js · package.json
 ├── public/
-│   ├── manifest.webmanifest   # a app instalável
-│   ├── sw.js                  # service worker: o casco + os pesos
-│   ├── icons/                 # ícones da PWA e da aba
-│   └── models/                # os .onnx entram aqui (ver acima)
+│   ├── manifest.webmanifest   # installable PWA
+│   ├── sw.js                  # service worker: app shell + model weights
+│   ├── icons/                 # PWA and tab icons
+│   └── models/                # place the .onnx files here (see above)
 ├── src/
-│   ├── core/                  # áudio, voz, geometria, idiomas, nomes de cor
-│   └── features/              # a câmera, a máscara, a leitura, os painéis
+│   ├── core/                  # audio, speech, geometry, languages, colour names
+│   ├── features/              # camera, mask, reading, panels
+│   ├── fonts/                 # self-hosted fonts
+│   └── assets/                # initial photograph
 └── docs/acessibilidade.md
 ```
